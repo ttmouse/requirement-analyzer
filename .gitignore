@@ -1,0 +1,36 @@
+# 依赖
+node_modules/
+server/node_modules/
+
+# 构建产物
+dist/
+server/dist/
+principles-web/assets/
+principles-web/index.html
+
+# 环境变量
+.env
+server/.env
+
+# 数据库文件
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+
+# IDE 配置
+.codebuddy/
+.workbuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 数据文件
+*.csv
+
+# 日志
+*.log
+npm-debug.log*
+
+# 类型生成
+*.tsbuildinfo

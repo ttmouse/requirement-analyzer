@@ -1,0 +1,234 @@
+import { Router, Request, Response } from 'express';
+import { v4 as uuidv4 } from 'uuid';
+import fs from 'fs';
+import path from 'path';
+import {
+  getPrinciples,
+  getPrinciple,
+  getActivePrinciples,
+  createPrinciple,
+  updatePrinciple,
+  deletePrinciple,
+} from '../services/database.js';
+
+const router = Router();
+
+const CURRENT_PROMPT_VERSION = '1.0.0';
+const SHARED_PRINCIPLES_PATH = '/Users/douba/.agents/shared/principles.json';
+
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    const { status } = req.query;
+    const principles = status ? getPrinciples(status as string) : getPrinciples();
+    res.json({ success: true, data: principles });
+  } catch (error: any) {
+    console.error('Get principles error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/active', async (req: Request, res: Response) => {
+  try {
+    const principles = getActivePrinciples();
+    res.json({ success: true, data: principles });
+  } catch (error: any) {
+    console.error('Get active principles error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/version', async (req: Request, res: Response) => {
+  res.json({ success: true, data: { version: CURRENT_PROMPT_VERSION } });
+});
+
+router.get('/export', async (req: Request, res: Response) => {
+  try {
+    syncToSharedFile();
+    res.json({ success: true, path: SHARED_PRINCIPLES_PATH });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/:id', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const principle = getPrinciple(id);
+    if (!principle) {
+      res.status(404).json({ success: false, error: '原则不存在' });
+      return;
+    }
+    res.json({ success: true, data: principle });
+  } catch (error: any) {
+    console.error('Get principle error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/', async (req: Request, res: Response) => {
+  try {
+    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status } = req.body;
+
+    if (!title || !content) {
+      res.status(400).json({ success: false, error: 'title 和 content 是必填字段' });
+      return;
+    }
+
+    const id = uuidv4();
+    createPrinciple({
+      id,
+      title,
+      content,
+      applicable_modules: applicable_modules || [],
+      applicable_scenarios: applicable_scenarios || [],
+      positive_examples: positive_examples || [],
+      negative_examples: negative_examples || [],
+      priority: priority || 50,
+      status: status || 'draft',
+    });
+
+    syncToSharedFile();
+    res.json({ success: true, data: { id } });
+  } catch (error: any) {
+    console.error('Create principle error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/batch', async (req: Request, res: Response) => {
+  try {
+    const { principles } = req.body;
+
+    if (!Array.isArray(principles)) {
+      res.status(400).json({ success: false, error: 'principles 必须是数组' });
+      return;
+    }
+
+    const createdIds: string[] = [];
+    const errors: string[] = [];
+
+    for (let i = 0; i < principles.length; i++) {
+      const p = principles[i];
+      if (!p.title || !p.content) {
+        errors.push(`第 ${i + 1} 条：缺少 title 或 content`);
+        continue;
+      }
+
+      const id = uuidv4();
+      createPrinciple({
+        id,
+        title: p.title,
+        content: p.content,
+        applicable_modules: p.applicable_modules || [],
+        applicable_scenarios: p.applicable_scenarios || [],
+        positive_examples: p.positive_examples || [],
+        negative_examples: p.negative_examples || [],
+        priority: p.priority || 50,
+        status: p.status || 'draft',
+      });
+      createdIds.push(id);
+    }
+
+    syncToSharedFile();
+    res.json({
+      success: true,
+      data: {
+        created: createdIds.length,
+        ids: createdIds,
+        errors: errors.length > 0 ? errors : undefined,
+      },
+    });
+  } catch (error: any) {
+    console.error('Batch create principles error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.put('/:id', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const existing = getPrinciple(id);
+    if (!existing) {
+      res.status(404).json({ success: false, error: '原则不存在' });
+      return;
+    }
+
+    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status } = req.body;
+
+    updatePrinciple(id, {
+      title,
+      content,
+      applicable_modules,
+      applicable_scenarios,
+      positive_examples,
+      negative_examples,
+      priority,
+      status,
+    });
+
+    syncToSharedFile();
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error('Update principle error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.patch('/:id/status', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const { status } = req.body;
+
+    if (!status || !['draft', 'pending_review', 'active', 'inactive'].includes(status)) {
+      res.status(400).json({ success: false, error: '无效的 status 值' });
+      return;
+    }
+
+    const existing = getPrinciple(id);
+    if (!existing) {
+      res.status(404).json({ success: false, error: '原则不存在' });
+      return;
+    }
+
+    updatePrinciple(id, { status });
+    syncToSharedFile();
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error('Update principle status error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/:id', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const existing = getPrinciple(id);
+    if (!existing) {
+      res.status(404).json({ success: false, error: '原则不存在' });
+      return;
+    }
+
+    deletePrinciple(id);
+    syncToSharedFile();
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error('Delete principle error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+function syncToSharedFile() {
+  const principles = getPrinciples();
+  const dir = path.dirname(SHARED_PRINCIPLES_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const data = {
+    version: '1.0.0',
+    last_updated: new Date().toISOString(),
+    principles,
+  };
+  fs.writeFileSync(SHARED_PRINCIPLES_PATH, JSON.stringify(data, null, 2));
+}
+
+export default router;

@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Design System: Neutral Zinc base with high-contrast singular accent */
+    --background: 0 0% 99%;
+    --foreground: 240 6% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    /* Single accent: Electric Blue (desaturated, max 1 accent rule) */
+    --primary: 210 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    /* Neutral surfaces */
+    --secondary: 240 4% 95%;
+    --secondary-foreground: 240 6% 25%;
+    --muted: 240 4% 95%;
+    --muted-foreground: 240 4% 40%;
+    --accent: 240 4% 95%;
+    --accent-foreground: 240 6% 25%;
+    /* Semantic colors - desaturated */
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 40%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 80% 50%;
+    --warning-foreground: 240 6% 10%;
+    /* Borders & Inputs */
+    --border: 240 5% 88%;
+    --input: 240 5% 88%;
+    --ring: 210 100% 50%;
+    /* Radius tokens */
+    --radius: 0.75rem;
+    /* Typography */
+    --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+  }
+
+  .dark {
+    --background: 240 8% 8%;
+    --foreground: 0 0% 98%;
+    --card: 240 6% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 0 0% 98%;
+    /* Primary accent - brighter in dark */
+    --primary: 210 100% 60%;
+    --primary-foreground: 240 8% 8%;
+    /* Surfaces */
+    --secondary: 240 4% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 15%;
+    --muted-foreground: 240 4% 60%;
+    --accent: 240 4% 15%;
+    --accent-foreground: 0 0% 98%;
+    /* Semantic */
+    --destructive: 0 60% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 55% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 75% 55%;
+    --warning-foreground: 240 8% 8%;
+    /* Borders */
+    --border: 240 4% 20%;
+    --input: 240 4% 20%;
+    --ring: 210 100% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-size: 14px;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+}
+
+@layer utilities {
+  /* Tactile feedback - press effect */
+  .pressable {
+    @apply transition-transform duration-150 ease-out;
+  }
+  .pressable:active {
+    transform: translateY(-1px) scale-[0.98];
+  }
+  /* Skeleton shimmer animation */
+  .skeleton-shimmer {
+    @apply relative overflow-hidden;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted) / 0.4) 0%,
+      hsl(var(--muted) / 0.8) 50%,
+      hsl(var(--muted) / 0.4) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  /* Glass morphism with liquid refraction */
+  .glass {
+    @apply bg-background/80 backdrop-blur-xl;
+    border: 1px solid hsl(var(--border) / 0.5);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--white) / 0.1),
+      0 4px 24px -4px hsl(var(--foreground) / 0.08);
+  }
+  /* Diffusion shadow - light, wide-spreading */
+  .diffusion-shadow {
+    box-shadow: 0 20px 40px -15px hsl(var(--foreground) / 0.06);
+  }
+  /* Text balance for headlines */
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Perpetual pulse animation */
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+}

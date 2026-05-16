@@ -1,0 +1,332 @@
+import Database from 'better-sqlite3';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const dbPath = path.join(__dirname, '../../data/requirement-analyzer.db');
+
+export const db = new Database(dbPath);
+
+db.pragma('journal_mode = WAL');
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS upload_records (
+    id TEXT PRIMARY KEY,
+    filename TEXT NOT NULL,
+    original_filename TEXT NOT NULL,
+    row_count INTEGER NOT NULL,
+    columns TEXT NOT NULL,
+    source_type TEXT NOT NULL DEFAULT 'excel',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS field_mappings (
+    id TEXT PRIMARY KEY,
+    upload_id TEXT NOT NULL,
+    mapping TEXT NOT NULL,
+    is_ai_recommended INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (upload_id) REFERENCES upload_records(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS data_rows (
+    id TEXT PRIMARY KEY,
+    upload_id TEXT NOT NULL,
+    row_index INTEGER NOT NULL,
+    raw_data TEXT NOT NULL,
+    source_text TEXT,
+    source_type TEXT NOT NULL DEFAULT 'excel',
+    status TEXT NOT NULL DEFAULT 'pending',
+    error_message TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (upload_id) REFERENCES upload_records(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS analysis_results (
+    id TEXT PRIMARY KEY,
+    row_id TEXT NOT NULL,
+    analysis_data TEXT NOT NULL,
+    principles_used TEXT,
+    principles_snapshot TEXT,
+    prompt_version TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (row_id) REFERENCES data_rows(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS export_records (
+    id TEXT PRIMARY KEY,
+    upload_id TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    row_count INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (upload_id) REFERENCES upload_records(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS analysis_jobs (
+    id TEXT PRIMARY KEY,
+    upload_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    total_count INTEGER NOT NULL DEFAULT 0,
+    completed_count INTEGER NOT NULL DEFAULT 0,
+    failed_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (upload_id) REFERENCES upload_records(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS principles (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    applicable_modules TEXT NOT NULL DEFAULT '[]',
+    applicable_scenarios TEXT NOT NULL DEFAULT '[]',
+    positive_examples TEXT NOT NULL DEFAULT '[]',
+    negative_examples TEXT NOT NULL DEFAULT '[]',
+    priority INTEGER NOT NULL DEFAULT 50,
+    status TEXT NOT NULL DEFAULT 'draft',
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_data_rows_upload ON data_rows(upload_id);
+  CREATE INDEX IF NOT EXISTS idx_data_rows_status ON data_rows(status);
+  CREATE INDEX IF NOT EXISTS idx_analysis_jobs_upload ON analysis_jobs(upload_id);
+  CREATE INDEX IF NOT EXISTS idx_principles_status ON principles(status);
+`);
+
+export function getUploadRecord(id: string) {
+  return db.prepare('SELECT * FROM upload_records WHERE id = ?').get(id);
+}
+
+export function createUploadRecord(id: string, filename: string, originalFilename: string, rowCount: number, columns: string[], sourceType: string = 'excel') {
+  return db.prepare(`
+    INSERT INTO upload_records (id, filename, original_filename, row_count, columns, source_type)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(id, filename, originalFilename, rowCount, JSON.stringify(columns), sourceType);
+}
+
+export function getFieldMapping(uploadId: string) {
+  return db.prepare('SELECT * FROM field_mappings WHERE upload_id = ? ORDER BY created_at DESC LIMIT 1').get(uploadId);
+}
+
+export function createFieldMapping(id: string, uploadId: string, mapping: object, isAiRecommended: boolean) {
+  return db.prepare(`
+    INSERT INTO field_mappings (id, upload_id, mapping, is_ai_recommended)
+    VALUES (?, ?, ?, ?)
+  `).run(id, uploadId, JSON.stringify(mapping), isAiRecommended ? 1 : 0);
+}
+
+export function getDataRows(uploadId: string) {
+  return db.prepare('SELECT * FROM data_rows WHERE upload_id = ? ORDER BY row_index').all(uploadId);
+}
+
+export function getDataRow(id: string) {
+  return db.prepare('SELECT * FROM data_rows WHERE id = ?').get(id);
+}
+
+export function getPendingDataRows(uploadId: string, limit: number = 10) {
+  return db.prepare(`
+    SELECT * FROM data_rows
+    WHERE upload_id = ? AND status = 'pending'
+    ORDER BY row_index
+    LIMIT ?
+  `).all(uploadId, limit);
+}
+
+export function createDataRow(id: string, uploadId: string, rowIndex: number, rawData: object, sourceType: string = 'excel', sourceText?: string) {
+  return db.prepare(`
+    INSERT INTO data_rows (id, upload_id, row_index, raw_data, source_type, source_text)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(id, uploadId, rowIndex, JSON.stringify(rawData), sourceType, sourceText || null);
+}
+
+export function updateDataRowStatus(id: string, status: string, errorMessage?: string) {
+  return db.prepare(`
+    UPDATE data_rows
+    SET status = ?, error_message = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(status, errorMessage || null, id);
+}
+
+export function getAnalysisResult(rowId: string) {
+  return db.prepare('SELECT * FROM analysis_results WHERE row_id = ? ORDER BY created_at DESC LIMIT 1').get(rowId);
+}
+
+export function createAnalysisResult(id: string, rowId: string, analysisData: object, principlesUsed?: string[], principlesSnapshot?: object, promptVersion?: string) {
+  return db.prepare(`
+    INSERT INTO analysis_results (id, row_id, analysis_data, principles_used, principles_snapshot, prompt_version)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(id, rowId, JSON.stringify(analysisData), principlesUsed ? JSON.stringify(principlesUsed) : null, principlesSnapshot ? JSON.stringify(principlesSnapshot) : null, promptVersion || null);
+}
+
+export function deleteAnalysisResult(rowId: string) {
+  return db.prepare('DELETE FROM analysis_results WHERE row_id = ?').run(rowId);
+}
+
+export function createAnalysisJob(id: string, uploadId: string, totalCount: number) {
+  return db.prepare(`
+    INSERT INTO analysis_jobs (id, upload_id, total_count)
+    VALUES (?, ?, ?)
+  `).run(id, uploadId, totalCount);
+}
+
+export function getAnalysisJob(id: string) {
+  return db.prepare('SELECT * FROM analysis_jobs WHERE id = ?').get(id);
+}
+
+export function getAnalysisJobByUpload(uploadId: string) {
+  return db.prepare('SELECT * FROM analysis_jobs WHERE upload_id = ? ORDER BY created_at DESC LIMIT 1').get(uploadId);
+}
+
+export function updateAnalysisJobProgress(id: string, completedCount: number, failedCount: number) {
+  return db.prepare(`
+    UPDATE analysis_jobs
+    SET completed_count = ?, failed_count = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(completedCount, failedCount, id);
+}
+
+export function updateAnalysisJobStatus(id: string, status: string) {
+  return db.prepare(`
+    UPDATE analysis_jobs
+    SET status = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(status, id);
+}
+
+export function createExportRecord(id: string, uploadId: string, filename: string, rowCount: number) {
+  return db.prepare(`
+    INSERT INTO export_records (id, upload_id, filename, row_count)
+    VALUES (?, ?, ?, ?)
+  `).run(id, uploadId, filename, rowCount);
+}
+
+export function getExportRecords(uploadId: string) {
+  return db.prepare('SELECT * FROM export_records WHERE upload_id = ? ORDER BY created_at DESC').all(uploadId);
+}
+
+export function deleteUploadData(uploadId: string) {
+  const deleteResults = db.prepare('DELETE FROM analysis_results WHERE row_id IN (SELECT id FROM data_rows WHERE upload_id = ?)').run(uploadId);
+  const deleteRows = db.prepare('DELETE FROM data_rows WHERE upload_id = ?').run(uploadId);
+  const deleteMappings = db.prepare('DELETE FROM field_mappings WHERE upload_id = ?').run(uploadId);
+  const deleteJobs = db.prepare('DELETE FROM analysis_jobs WHERE upload_id = ?').run(uploadId);
+  const deleteExports = db.prepare('DELETE FROM export_records WHERE upload_id = ?').run(uploadId);
+  const deleteUpload = db.prepare('DELETE FROM upload_records WHERE id = ?').run(uploadId);
+  return { deleteResults, deleteRows, deleteMappings, deleteJobs, deleteExports, deleteUpload };
+}
+
+export function getPrinciples(status?: string) {
+  if (status) {
+    return db.prepare('SELECT * FROM principles WHERE status = ? ORDER BY priority DESC, created_at DESC').all(status);
+  }
+  return db.prepare('SELECT * FROM principles ORDER BY priority DESC, created_at DESC').all();
+}
+
+export function getPrinciple(id: string) {
+  return db.prepare('SELECT * FROM principles WHERE id = ?').get(id);
+}
+
+export function getActivePrinciples() {
+  return db.prepare('SELECT * FROM principles WHERE status = ? ORDER BY priority DESC').all('active');
+}
+
+export function createPrinciple(principle: {
+  id: string;
+  title: string;
+  content: string;
+  applicable_modules?: string[];
+  applicable_scenarios?: string[];
+  positive_examples?: string[];
+  negative_examples?: string[];
+  priority?: number;
+  status?: string;
+}) {
+  return db.prepare(`
+    INSERT INTO principles (id, title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    principle.id,
+    principle.title,
+    principle.content,
+    JSON.stringify(principle.applicable_modules || []),
+    JSON.stringify(principle.applicable_scenarios || []),
+    JSON.stringify(principle.positive_examples || []),
+    JSON.stringify(principle.negative_examples || []),
+    principle.priority || 50,
+    principle.status || 'draft'
+  );
+}
+
+export function updatePrinciple(id: string, updates: {
+  title?: string;
+  content?: string;
+  applicable_modules?: string[];
+  applicable_scenarios?: string[];
+  positive_examples?: string[];
+  negative_examples?: string[];
+  priority?: number;
+  status?: string;
+}) {
+  const setClauses: string[] = [];
+  const values: any[] = [];
+
+  if (updates.title !== undefined) {
+    setClauses.push('title = ?');
+    values.push(updates.title);
+  }
+  if (updates.content !== undefined) {
+    setClauses.push('content = ?');
+    values.push(updates.content);
+  }
+  if (updates.applicable_modules !== undefined) {
+    setClauses.push('applicable_modules = ?');
+    values.push(JSON.stringify(updates.applicable_modules));
+  }
+  if (updates.applicable_scenarios !== undefined) {
+    setClauses.push('applicable_scenarios = ?');
+    values.push(JSON.stringify(updates.applicable_scenarios));
+  }
+  if (updates.positive_examples !== undefined) {
+    setClauses.push('positive_examples = ?');
+    values.push(JSON.stringify(updates.positive_examples));
+  }
+  if (updates.negative_examples !== undefined) {
+    setClauses.push('negative_examples = ?');
+    values.push(JSON.stringify(updates.negative_examples));
+  }
+  if (updates.priority !== undefined) {
+    setClauses.push('priority = ?');
+    values.push(updates.priority);
+  }
+  if (updates.status !== undefined) {
+    setClauses.push('status = ?');
+    values.push(updates.status);
+  }
+
+  if (setClauses.length === 0) return;
+
+  setClauses.push("updated_at = datetime('now')");
+  setClauses.push('version = version + 1');
+  values.push(id);
+
+  return db.prepare(`UPDATE principles SET ${setClauses.join(', ')} WHERE id = ?`).run(...values);
+}
+
+export function deletePrinciple(id: string) {
+  return db.prepare('DELETE FROM principles WHERE id = ?').run(id);
+}
+
+export function getPrinciplesByModules(modules: string[]) {
+  if (modules.length === 0) return [];
+  const placeholders = modules.map(() => '?').join(', ');
+  return db.prepare(`
+    SELECT * FROM principles
+    WHERE status = 'active' AND (
+      applicable_modules = '[]' OR
+      json_each(applicable_modules) VALUE IN (${placeholders})
+    )
+    ORDER BY priority DESC
+  `).all(...modules);
+}
