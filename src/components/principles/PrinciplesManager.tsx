@@ -23,7 +23,9 @@ import {
   BarChart3,
   Settings,
   History,
+  Construction,
 } from 'lucide-react';
+import { AppIcon } from '../ui/icon';
 
 // Mock data for demo
 const MOCK_PRINCIPLES = [
@@ -248,8 +250,8 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
   return (
     <div className="min-h-screen bg-[#f7f8fb] overflow-x-hidden">
       <div className="flex">
-        <aside className="w-[236px] bg-white border-r border-[#e7eaf0] px-4 py-5 fixed inset-y-0 left-0 z-10">
-            <div className="flex items-center gap-3 mb-6">
+        <aside className="w-[236px] bg-white border-r border-[#e7eaf0] px-[16px] py-[20px] fixed inset-y-0 left-0 z-10">
+            <div className="flex items-center gap-[12px] mb-6">
               <div className="w-[34px] h-[34px] rounded-[11px] bg-gradient-to-br from-[#e7f0ff] to-[#f3f7ff] flex items-center justify-center text-[#1677ff]">
                 <BarChart3 className="w-4 h-4" />
               </div>
@@ -263,20 +265,25 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
             <div className="mb-5">
               <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">工作区</div>
               <div className="space-y-0.5">
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <FileText className="w-3.5 h-3.5" />工作台
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />工作台
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <Upload className="w-3.5 h-3.5" />诉求管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={Upload} className="w-[15px] h-[15px]" />诉求管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <SearchIcon className="w-3.5 h-3.5" />分析任务
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={SearchIcon} className="w-[15px] h-[15px]" />分析任务
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <CheckCircle2 className="w-3.5 h-3.5" />分析结果
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={CheckCircle2} className="w-[15px] h-[15px]" />分析结果
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <Download className="w-3.5 h-3.5" />导出记录
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={Download} className="w-[15px] h-[15px]" />导出记录
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
               </div>
             </div>
@@ -288,25 +295,31 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
               <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">规则系统</div>
               <div className="space-y-0.5">
                 <div className="h-10 flex items-center gap-2.5 px-2.5 bg-[#eaf3ff] text-[#1677ff] rounded-[10px] font-bold cursor-pointer">
-                  <Layers className="w-3.5 h-3.5" />原则管理
+                  <AppIcon icon={Layers} className="w-[15px] h-[15px]" />原则管理
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <Workflow className="w-3.5 h-3.5" />原则关系
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={Workflow} className="w-[15px] h-[15px]" />原则关系
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <FileText className="w-3.5 h-3.5" />项目管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />项目管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <Layers className="w-3.5 h-3.5" />业务域管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={Layers} className="w-[15px] h-[15px]" />业务域管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <Users className="w-3.5 h-3.5" />角色管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={Users} className="w-[15px] h-[15px]" />角色管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <MonitorSmartphone className="w-3.5 h-3.5" />端类型管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={MonitorSmartphone} className="w-[15px] h-[15px]" />端类型管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <BarChart3 className="w-3.5 h-3.5" />评审维度管理
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={BarChart3} className="w-[15px] h-[15px]" />评审维度管理
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
               </div>
             </div>
@@ -318,34 +331,36 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
               <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">系统配置</div>
               <div className="space-y-0.5">
                 <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer" onClick={onOpenSettings}>
-                  <Settings className="w-3.5 h-3.5" />模型配置
+                  <AppIcon icon={Settings} className="w-[15px] h-[15px]" />模型配置
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <FileText className="w-3.5 h-3.5" />Prompt 版本
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />Prompt 版本
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer">
-                  <History className="w-3.5 h-3.5" />操作日志
+                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
+                  <AppIcon icon={History} className="w-[15px] h-[15px]" />操作日志
+                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
                 </div>
               </div>
             </div>
           </aside>
 
           <main className="flex-1 overflow-x-auto ml-[236px]">
-          <header className="h-[76px] bg-white/88 backdrop-blur-[10px] border-b border-[#e7eaf0] flex items-center justify-between px-7 sticky top-0 z-20">
+          <header className="h-[76px] bg-white/88 backdrop-blur-[10px] border-b border-[#e7eaf0] flex items-center justify-between px-[28px] sticky top-0 z-20">
             <div>
               <h1 className="text-[22px] font-extrabold leading-tight">原则管理</h1>
               <p className="text-[13px] text-[#6b7280] mt-1 leading-tight">管理 AI 产品评审规则，支持全局原则与项目原则</p>
             </div>
             <div className="flex items-center gap-2.5">
-              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-2 font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
+              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
                 <Upload className="w-[14px] h-[14px]" />
                 导入原则
               </button>
-              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-2 font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
+              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
                 <Download className="w-[14px] h-[14px]" />
                 导出
               </button>
-              <button className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-2 font-bold text-[14px] hover:bg-[#1668dc]">
+              <button className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]">
                 <Plus className="w-[14px] h-[14px]" />
                 新建原则
               </button>
@@ -353,12 +368,12 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
           </header>
 
           {/* ─── CONTENT ─── */}
-          <div className="px-7 py-4 pb-10">
+          <div className="px-[28px] py-[16px] pb-[40px]">
             {/* Filter Panel */}
             <div className="bg-white border border-[#e7eaf0] rounded-[14px] mb-3 overflow-hidden">
-              <div className="px-4 py-3">
+              <div className="px-[16px] py-[12px]">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <div className="w-[280px] h-8 bg-white border border-[#e7eaf0] rounded-[10px] flex items-center gap-2 px-3">
+                  <div className="w-[280px] h-8 bg-white border border-[#e7eaf0] rounded-[10px] flex items-center gap-[8px] px-[12px]">
                     <SearchIcon className="w-3.5 h-3.5 text-[#9ca3af]" />
                     <input
                       type="text"
@@ -368,33 +383,33 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                       className="flex-1 border-0 outline-none text-[12px] text-[#111827] bg-transparent"
                     />
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[12px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
+                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
                     <span className="text-[#6b7280] mr-1.5">状态</span>全部
                     <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[12px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
+                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
                     <span className="text-[#6b7280] mr-1.5">项目</span>全部
                     <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[12px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
+                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
                     <span className="text-[#6b7280] mr-1.5">原则类型</span>产品原则
                     <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[12px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
+                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
                     <span className="text-[#6b7280] mr-1.5">标签</span>请选择
                     <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[12px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
+                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
                     <span className="text-[#6b7280] mr-1.5">层级</span>全部
                     <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
                   </div>
-                  <button className="h-8 px-3 bg-[#f8fafc] border border-[#e7eaf0] rounded-[12px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9] flex items-center gap-1.5">
+                  <button className="h-8 px-[12px] bg-[#f8fafc] border border-[#e7eaf0] rounded-[10px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9] flex items-center gap-1.5">
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                   </button>
-                  <button className="h-8 px-3 bg-[#f8fafc] border border-[#e7eaf0] rounded-[12px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9]">
+                  <button className="h-8 px-[12px] bg-[#f8fafc] border border-[#e7eaf0] rounded-[10px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9]">
                     清空
                   </button>
-                  <button className="h-8 px-3 bg-[#1677ff] text-white rounded-[12px] font-bold text-[12px] hover:bg-[#1668dc]">
+                  <button className="h-8 px-[12px] bg-[#1677ff] text-white rounded-[10px] font-bold text-[12px] hover:bg-[#1668dc]">
                     筛选
                   </button>
                 </div>
@@ -405,7 +420,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
             <div className="bg-white border border-[#e7eaf0] rounded-xl overflow-hidden">
               <div className="flex justify-between items-center px-3.5 py-2.5 border-b border-[#f0f2f6]">
                 <div className="text-[12px] text-[#6b7280] font-semibold">共 {filteredPrinciples.length} 条</div>
-                <button className="h-8 px-3 border border-[#e7eaf0] bg-white rounded-lg flex items-center gap-1.5 font-bold text-[#334155] text-[12px] hover:bg-[#f8fafc]">
+                <button className="h-8 px-[12px] border border-[#e7eaf0] bg-white rounded-[10px] flex items-center gap-1.5 font-bold text-[#334155] text-[12px] hover:bg-[#f8fafc]">
                   批量操作 <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -413,16 +428,16 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
               <table className="w-full border-collapse">
                 <thead>
                   <tr>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-10">
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-10">
                       <div className="w-4 h-4 border border-[#cbd5e1] rounded" />
                     </th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[74px]">优先级</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6]">原则</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[120px]">适用层级</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[220px]">适用范围</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[76px]">状态</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[112px]">更新时间</th>
-                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-3 border-b border-[#f0f2f6] w-[104px]">操作</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[74px]">优先级</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6]">原则</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[120px]">适用层级</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[220px]">适用范围</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[76px]">状态</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[112px]">更新时间</th>
+                    <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[104px]">操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -459,7 +474,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
                           <span
-                            className="inline-flex h-[24px] min-w-[72px] px-2 items-center justify-center rounded-[7px] font-extrabold text-[12px]"
+                            className="inline-flex h-[24px] min-w-[72px] px-[8px] items-center justify-center rounded-[7px] font-extrabold text-[12px]"
                             style={{ backgroundColor: levelStyle.bg, color: levelStyle.text, whiteSpace: 'nowrap', lineHeight: 1 }}
                           >
                             {principle.level === 'global' ? '全局原则' : principle.level === 'business' ? '业务域原则' : principle.level === 'endpoint' ? '端类型原则' : '项目原则'}
@@ -489,7 +504,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                           {principle.updatedAt}
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
-                          <div className="flex gap-2">
+                          <div className="flex gap-[8px]">
                             <button
                               onClick={() => handleView(principle)}
                               className="w-[28px] h-[28px] border border-transparent rounded-[8px] flex items-center justify-center text-[#64748b] hover:border-[#e7eaf0] hover:bg-[#f8fafc]"
@@ -517,7 +532,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                 </tbody>
               </table>
 
-              <div className="h-11 flex items-center justify-center gap-2 text-[12px] text-[#6b7280]">
+              <div className="h-11 flex items-center justify-center gap-[8px] text-[12px] text-[#6b7280]">
                 <span className="mx-2">20 条/页</span>
                 {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
                   let page: number;
@@ -569,11 +584,11 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
         {selectedPrinciple && (
           <>
             <div className="p-5 pb-3 border-b border-[#f0f2f6]">
-              <div className="flex justify-between gap-4">
+              <div className="flex justify-between gap-[16px]">
                 <div>
                   <h2 className="text-[22px] font-extrabold mb-2" style={{ fontWeight: 800 }}>{selectedPrinciple.title}</h2>
-                  <div className="flex flex-wrap gap-2 items-center text-[12px] text-[#6b7280]">
-                    <span className={`inline-flex h-6 px-2 items-center rounded-lg font-extrabold text-[12px] ${selectedPrinciple.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : 'bg-[#fff4df] text-[#f59e0b]'}`}>
+                  <div className="flex flex-wrap gap-[8px] items-center text-[12px] text-[#6b7280]">
+                    <span className={`inline-flex h-6 px-[8px] items-center rounded-lg font-extrabold text-[12px] ${selectedPrinciple.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : 'bg-[#fff4df] text-[#f59e0b]'}`}>
                       {selectedPrinciple.status === 'active' ? '启用中' : '草稿'}
                     </span>
                     <span className="text-[12px] px-1.5 py-0.5 rounded bg-[#f1f5f9] text-[#475569] font-bold">v{selectedPrinciple.version}</span>
@@ -589,7 +604,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex gap-5 pt-3 overflow-auto">
+              <div className="flex gap-[20px] pt-3 overflow-auto">
                 <span className="text-[13px] text-[#64748b] pb-2 border-b-2 border-[#1677ff] text-[#1677ff] whitespace-nowrap" style={{ fontWeight: 800 }}>基本信息</span>
                 <span className="text-[13px] text-[#64748b] pb-2 whitespace-nowrap" style={{ fontWeight: 800 }}>适用范围</span>
                 <span className="text-[13px] text-[#64748b] pb-2 whitespace-nowrap" style={{ fontWeight: 800 }}>适用条件</span>
@@ -667,14 +682,14 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
 
             <div className="border-t border-[#f0f2f6] p-3 flex justify-between items-center">
               <div className="text-[12px] text-[#64748b]">本次详情为全局浮层，不常驻占用列表空间。</div>
-              <div className="flex gap-2">
-                <button className="h-8 px-3 bg-[#1677ff] text-white rounded-lg font-bold text-[12px] hover:bg-[#1668dc]">
+              <div className="flex gap-[8px]">
+                <button className="h-8 px-[12px] bg-[#1677ff] text-white rounded-lg font-bold text-[12px] hover:bg-[#1668dc]">
                   编辑
                 </button>
-                <button className="h-8 px-3 border border-[#e7eaf0] bg-white rounded-lg font-bold text-[12px] text-[#334155] hover:bg-[#f8fafc]">
+                <button className="h-8 px-[12px] border border-[#e7eaf0] bg-white rounded-lg font-bold text-[12px] text-[#334155] hover:bg-[#f8fafc]">
                   停用
                 </button>
-                <button className="h-8 px-3 border border-[#e7eaf0] bg-white rounded-lg font-bold text-[12px] text-[#334155] hover:bg-[#f8fafc] flex items-center gap-1">
+                <button className="h-8 px-[12px] border border-[#e7eaf0] bg-white rounded-lg font-bold text-[12px] text-[#334155] hover:bg-[#f8fafc] flex items-center gap-[4px]">
                   更多操作 <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>

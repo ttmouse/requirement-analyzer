@@ -237,9 +237,33 @@ function PlaceholderPage({ title }: { title: string }) {
   return (
     <main className="flex-1 p-6">
       <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800">{title}</h1>
-          <p className="text-gray-500 mt-2">页面开发中...</p>
+        <div className="text-center max-w-sm">
+          {/* Coming soon badge */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-600 text-xs font-medium mb-6">
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+            </svg>
+            即将上线
+          </div>
+
+          {/* Icon placeholder */}
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center mb-4">
+            <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">{title}</h1>
+          <p className="text-gray-400 text-sm leading-relaxed">
+            该功能正在开发中，请期待后续更新。
+          </p>
+
+          {/* Decorative dots */}
+          <div className="flex items-center justify-center gap-1.5 mt-6">
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-500" />
+          </div>
         </div>
       </div>
     </main>
@@ -261,7 +285,6 @@ function App() {
           <Route path="/" element={<Navigate to="/principles" replace />} />
           <Route path="/principles" element={<PrinciplesManager onOpenSettings={() => setSettingsOpen(true)} />} />
           <Route path="/analyze" element={<AnalysisPage />} />
-          <Route path="/rules" element={<PlaceholderPage title="规则系统" />} />
           <Route path="/principle-relations" element={<PlaceholderPage title="原则关系" />} />
           <Route path="/projects" element={<PlaceholderPage title="项目管理" />} />
           <Route path="/business-domains" element={<PlaceholderPage title="业务域管理" />} />
