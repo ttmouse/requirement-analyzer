@@ -15,7 +15,7 @@ export function AIConfigPanel() {
     <div className="space-y-4 rounded-lg border bg-card p-4">
       <h3 className="font-medium">AI 配置</h3>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-[16px] md:grid-cols-2">
         <div className="space-y-2">
           <Label>Provider</Label>
           <Select
@@ -40,7 +40,7 @@ export function AIConfigPanel() {
             type="text"
             value={config.model}
             onChange={(e) => setConfig({ model: e.target.value })}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             placeholder="MiniMax-M2.7"
           />
         </div>
@@ -51,7 +51,7 @@ export function AIConfigPanel() {
             type="text"
             value={config.baseUrl}
             onChange={(e) => setConfig({ baseUrl: e.target.value })}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             placeholder="https://api.minimax.io/anthropic"
           />
         </div>
@@ -62,7 +62,7 @@ export function AIConfigPanel() {
             type="password"
             value={config.apiKey}
             onChange={(e) => setConfig({ apiKey: e.target.value })}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             placeholder="Enter API key"
           />
         </div>
@@ -103,7 +103,7 @@ export function AIConfigPanel() {
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[12px] text-muted-foreground">
         支持 Anthropic 兼容 API（如 MiniMax）和 OpenAI 兼容 API。
       </p>
     </div>

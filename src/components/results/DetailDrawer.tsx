@@ -19,8 +19,8 @@ export function DetailDrawer() {
       />
 
       <div className="fixed bottom-0 right-0 top-0 z-50 w-full max-w-2xl overflow-y-auto bg-background shadow-xl animate-in slide-in-from-right duration-300">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-6 py-4">
-          <h2 className="text-lg font-semibold">诉求详情 #{item?.id}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-[24px] py-[16px]">
+          <h2 className="text-[18px] font-semibold">诉求详情 #{item?.id}</h2>
           <Button variant="ghost" size="icon" onClick={handleClose}>
             <X className="h-5 w-5" />
           </Button>
@@ -29,22 +29,22 @@ export function DetailDrawer() {
         {item && (
           <div className="space-y-6 p-6">
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">原始诉求</h3>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">原始诉求</h3>
               <div className="rounded-lg border bg-card p-4">
-                <p className="text-sm">{item.originalRequest}</p>
+                <p className="text-[14px]">{item.originalRequest}</p>
               </div>
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">分析结果</h3>
-              <div className="grid gap-3 rounded-lg border bg-card p-4">
-                <div className="grid grid-cols-2 gap-4">
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">分析结果</h3>
+              <div className="grid gap-[12px] rounded-lg border bg-card p-4">
+                <div className="grid grid-cols-2 gap-[16px]">
                   <div>
-                    <div className="text-xs text-muted-foreground">诉求类型</div>
+                    <div className="text-[12px] text-muted-foreground">诉求类型</div>
                     <Badge>{item.analysis?.request_type}</Badge>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">是否真需求</div>
+                    <div className="text-[12px] text-muted-foreground">是否真需求</div>
                     <Badge
                       variant={
                         item.analysis?.is_real_requirement === '是'
@@ -58,15 +58,15 @@ export function DetailDrawer() {
                     </Badge>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">方案污染程度</div>
+                    <div className="text-[12px] text-muted-foreground">方案污染程度</div>
                     <Badge variant="secondary">{item.analysis?.solution_pollution_level}</Badge>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">业务模块</div>
+                    <div className="text-[12px] text-muted-foreground">业务模块</div>
                     <Badge variant="outline">{item.analysis?.business_module}</Badge>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">优先级</div>
+                    <div className="text-[12px] text-muted-foreground">优先级</div>
                     <Badge
                       variant={
                         item.analysis?.priority === 'P0'
@@ -80,7 +80,7 @@ export function DetailDrawer() {
                     </Badge>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">处理建议</div>
+                    <div className="text-[12px] text-muted-foreground">处理建议</div>
                     <Badge variant="outline">{item.analysis?.handling_suggestion}</Badge>
                   </div>
                 </div>
@@ -88,23 +88,23 @@ export function DetailDrawer() {
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">原始诉求摘要</h3>
-              <p className="text-sm">{item.analysis?.summary}</p>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">原始诉求摘要</h3>
+              <p className="text-[14px]">{item.analysis?.summary}</p>
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">背后真实问题</h3>
-              <p className="text-sm">{item.analysis?.real_problem}</p>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">背后真实问题</h3>
+              <p className="text-[14px]">{item.analysis?.real_problem}</p>
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">业务目标</h3>
-              <p className="text-sm">{item.analysis?.business_goal}</p>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">业务目标</h3>
+              <p className="text-[14px]">{item.analysis?.business_goal}</p>
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">影响对象</h3>
-              <div className="flex flex-wrap gap-2">
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">影响对象</h3>
+              <div className="flex flex-wrap gap-[8px]">
                 {item.analysis?.affected_roles?.map((role) => (
                   <Badge key={role} variant="secondary">{role}</Badge>
                 ))}
@@ -112,15 +112,15 @@ export function DetailDrawer() {
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">优先级理由</h3>
-              <p className="text-sm">{item.analysis?.priority_reason}</p>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">优先级理由</h3>
+              <p className="text-[14px]">{item.analysis?.priority_reason}</p>
             </section>
 
             {item.analysis?.follow_up_questions &&
               item.analysis.follow_up_questions.length > 0 && (
                 <section>
-                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">追问问题</h3>
-                  <ul className="list-inside list-disc space-y-1 text-sm">
+                  <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">追问问题</h3>
+                  <ul className="list-inside list-disc space-y-1 text-[14px]">
                     {item.analysis.follow_up_questions.map((q, i) => (
                       <li key={i}>{q}</li>
                     ))}
@@ -129,15 +129,15 @@ export function DetailDrawer() {
               )}
 
             <section>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">产品判断说明</h3>
-              <p className="text-sm">{item.analysis?.product_judgement}</p>
+              <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">产品判断说明</h3>
+              <p className="text-[14px]">{item.analysis?.product_judgement}</p>
             </section>
 
             {item.analysis?.risk_warning &&
               item.analysis.risk_warning.length > 0 && (
                 <section>
-                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">风险提示</h3>
-                  <ul className="list-inside list-disc space-y-1 text-sm text-yellow-700">
+                  <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">风险提示</h3>
+                  <ul className="list-inside list-disc space-y-1 text-[14px] text-yellow-700">
                     {item.analysis.risk_warning.map((r, i) => (
                       <li key={i}>{r}</li>
                     ))}
@@ -147,8 +147,8 @@ export function DetailDrawer() {
 
             {item.analysis?.next_step && item.analysis.next_step.length > 0 && (
               <section>
-                <h3 className="mb-2 text-sm font-medium text-muted-foreground">建议下一步</h3>
-                <ul className="list-inside list-disc space-y-1 text-sm">
+                <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">建议下一步</h3>
+                <ul className="list-inside list-disc space-y-1 text-[14px]">
                   {item.analysis.next_step.map((s, i) => (
                     <li key={i}>{s}</li>
                   ))}
@@ -158,20 +158,20 @@ export function DetailDrawer() {
 
             {(item.principlesUsed || item.promptVersion) && (
               <section>
-                <h3 className="mb-2 text-sm font-medium text-muted-foreground">分析溯源</h3>
+                <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">分析溯源</h3>
                 <div className="rounded-lg border bg-card p-4 space-y-2">
                   {item.promptVersion && (
-                    <div className="text-sm">
+                    <div className="text-[14px]">
                       <span className="text-muted-foreground">Prompt 版本：</span>
                       <span>{item.promptVersion}</span>
                     </div>
                   )}
                   {item.principlesUsed && item.principlesUsed.length > 0 && (
-                    <div className="text-sm">
+                    <div className="text-[14px]">
                       <span className="text-muted-foreground">使用原则：</span>
-                      <div className="flex flex-wrap gap-1 mt-1">
+                      <div className="flex flex-wrap gap-[4px] mt-1">
                         {item.principlesUsed.map((pid) => (
-                          <Badge key={pid} variant="outline" className="text-xs">
+                          <Badge key={pid} variant="outline" className="text-[12px]">
                             {pid}
                           </Badge>
                         ))}
@@ -179,11 +179,11 @@ export function DetailDrawer() {
                     </div>
                   )}
                   {item.principlesSnapshot && item.principlesSnapshot.length > 0 && (
-                    <div className="text-sm">
+                    <div className="text-[14px]">
                       <span className="text-muted-foreground">原则快照：</span>
                       <div className="mt-1 space-y-1">
                         {item.principlesSnapshot.map((p) => (
-                          <div key={p.id} className="text-xs text-muted-foreground">
+                          <div key={p.id} className="text-[12px] text-muted-foreground">
                             {p.title} (v{p.version})
                           </div>
                         ))}

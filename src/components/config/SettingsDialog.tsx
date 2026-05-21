@@ -44,7 +44,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       {/* Dialog */}
       <div className="relative z-10 w-full max-w-md rounded-lg border bg-card p-6 shadow-lg">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold">AI 配置</h2>
+          <h2 className="text-[20px] font-semibold">AI 配置</h2>
           <button
             onClick={onClose}
             className="text-muted-foreground hover:text-foreground transition-colors"
@@ -67,7 +67,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
         </div>
 
         <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-[16px] md:grid-cols-2">
             <div className="space-y-2">
               <Label>Provider</Label>
               <Select
@@ -92,7 +92,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 type="text"
                 value={config.model}
                 onChange={(e) => setConfig({ model: e.target.value })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 placeholder="MiniMax-M2.7"
               />
             </div>
@@ -103,7 +103,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 type="text"
                 value={config.baseUrl}
                 onChange={(e) => setConfig({ baseUrl: e.target.value })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 placeholder="https://api.minimax.io/anthropic"
               />
             </div>
@@ -114,7 +114,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 type="password"
                 value={config.apiKey}
                 onChange={(e) => setConfig({ apiKey: e.target.value })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 placeholder="Enter API key"
               />
             </div>
@@ -157,7 +157,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
           {testResult && (
             <div
-              className={`p-3 rounded-md text-sm ${
+              className={`p-3 rounded-md text-[14px] ${
                 testResult.success
                   ? 'bg-green-500/10 text-green-600'
                   : 'bg-red-500/10 text-red-600'
@@ -167,7 +167,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             </div>
           )}
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-[12px] pt-[16px]">
             <Button variant="outline" onClick={handleTest} disabled={testing}>
               {testing ? '测试中...' : '测试连接'}
             </Button>

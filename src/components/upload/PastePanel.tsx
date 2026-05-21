@@ -69,12 +69,12 @@ export function PastePanel() {
 
   return (
     <div className="space-y-4 rounded-lg border bg-card p-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-[8px]">
         <FileText className="h-5 w-5" />
         <h3 className="font-medium">粘贴诉求</h3>
       </div>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[14px] text-muted-foreground">
         支持粘贴结构化格式（如：需求标题：xxx\n需求描述：xxx）或非结构化文本（聊天记录、会议纪要等）
       </p>
 
@@ -84,11 +84,11 @@ export function PastePanel() {
           value={pasteText}
           onChange={(e) => setPasteText(e.target.value)}
           placeholder={`示例1（结构化）：\n需求标题：用户登录优化\n需求描述：希望支持手机号验证码登录\n\n示例2（非结构化）：\n客户：我们的销售反馈每次登录都要输入密码，很麻烦\n客服：好的，我记录一下\n客户：希望能像微信一样一键登录`}
-          className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="min-h-[200px] w-full rounded-md border border-input bg-background px-[12px] py-[8px] text-[14px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-[8px]">
         <Button onClick={handleExtract} disabled={!pasteText.trim() || isExtracting}>
           {isExtracting ? (
             <>
@@ -105,7 +105,7 @@ export function PastePanel() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="flex items-center gap-[8px] rounded-md bg-destructive/10 p-3 text-[14px] text-destructive">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
@@ -114,9 +114,9 @@ export function PastePanel() {
       {extractedItems.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-[8px]">
               <CheckCircle className="h-4 w-4 text-green-600" />
-              <span className="text-sm font-medium">
+              <span className="text-[14px] font-medium">
                 识别到 {extractedItems.length} 条诉求
                 {extractMode && (
                   <span className="ml-2 text-muted-foreground">
@@ -134,9 +134,9 @@ export function PastePanel() {
             {extractedItems.map((item, index) => (
               <div
                 key={index}
-                className="rounded-md border bg-background p-3 text-sm"
+                className="rounded-md border bg-background p-3 text-[14px]"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-[8px]">
                   <div className="font-medium">{item.title}</div>
                   <span
                     className={`text-xs px-2 py-0.5 rounded ${
@@ -154,7 +154,7 @@ export function PastePanel() {
                   {item.description}
                 </div>
                 {item.source_text !== item.description && (
-                  <div className="mt-2 text-xs text-muted-foreground italic border-l-2 pl-2">
+                  <div className="mt-2 text-[12px] text-muted-foreground italic border-l-2 pl-2">
                     原文：{item.source_text.slice(0, 100)}
                     {item.source_text.length > 100 ? '...' : ''}
                   </div>

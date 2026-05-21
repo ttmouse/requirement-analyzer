@@ -58,12 +58,12 @@ export function FilterBar() {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card/50 backdrop-blur-sm p-4">
-      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-[12px] rounded-2xl border bg-card/50 backdrop-blur-sm p-4">
+      <div className="flex items-center gap-[8px] text-[14px] font-medium text-muted-foreground">
         <SlidersHorizontal className="h-4 w-4" />
         <span>筛选</span>
         {activeFiltersCount > 0 && (
-          <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+          <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[12px] font-semibold">
             {activeFiltersCount}
           </span>
         )}
@@ -75,7 +75,7 @@ export function FilterBar() {
         value={filters.requestType}
         onValueChange={(v) => setFilters({ requestType: v as RequestType | '全部' })}
       >
-        <SelectTrigger className="w-[130px] h-8 text-xs">
+        <SelectTrigger className="w-[130px] h-8 text-[12px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -90,7 +90,7 @@ export function FilterBar() {
         value={filters.isRealRequirement}
         onValueChange={(v) => setFilters({ isRealRequirement: v as YesNoUncertain | '全部' })}
       >
-        <SelectTrigger className="w-[110px] h-8 text-xs">
+        <SelectTrigger className="w-[110px] h-8 text-[12px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -105,7 +105,7 @@ export function FilterBar() {
         value={filters.businessModule}
         onValueChange={(v) => setFilters({ businessModule: v })}
       >
-        <SelectTrigger className="w-[140px] h-8 text-xs">
+        <SelectTrigger className="w-[140px] h-8 text-[12px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -120,7 +120,7 @@ export function FilterBar() {
         value={filters.priority}
         onValueChange={(v) => setFilters({ priority: v as Priority | '全部' })}
       >
-        <SelectTrigger className="w-[100px] h-8 text-xs">
+        <SelectTrigger className="w-[100px] h-8 text-[12px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -135,7 +135,7 @@ export function FilterBar() {
         value={filters.handlingSuggestion}
         onValueChange={(v) => setFilters({ handlingSuggestion: v as HandlingSuggestion | '全部' })}
       >
-        <SelectTrigger className="w-[120px] h-8 text-xs">
+        <SelectTrigger className="w-[120px] h-8 text-[12px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -149,7 +149,7 @@ export function FilterBar() {
       {activeFiltersCount > 0 && (
         <button
           onClick={clearFilters}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-auto"
+          className="flex items-center gap-[4px] px-2.5 py-[4px] rounded-lg text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-auto"
         >
           <X className="h-3 w-3" />
           清除

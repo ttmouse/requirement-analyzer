@@ -268,6 +268,8 @@ export function updatePrinciple(id: string, updates: {
   negative_examples?: string[];
   priority?: number;
   status?: string;
+  level?: string;
+  scope_projects?: string[];
 }) {
   const setClauses: string[] = [];
   const values: any[] = [];
@@ -304,6 +306,14 @@ export function updatePrinciple(id: string, updates: {
     setClauses.push('status = ?');
     values.push(updates.status);
   }
+  if (updates.level !== undefined) {
+    setClauses.push('level = ?');
+    values.push(updates.level);
+  }
+  if (updates.scope_projects !== undefined) {
+    setClauses.push('scope_projects = ?');
+    values.push(JSON.stringify(updates.scope_projects));
+  }
 
   if (setClauses.length === 0) return;
 
@@ -312,6 +322,37 @@ export function updatePrinciple(id: string, updates: {
   values.push(id);
 
   return db.prepare(`UPDATE principles SET ${setClauses.join(', ')} WHERE id = ?`).run(...values);
+}
+
+export function batchUpdatePrinciples(ids: string[], updates: {
+  level?: string;
+  scope_projects?: string[];
+}) {
+  if (ids.length === 0) return { updated: 0 };
+  if (Object.keys(updates).length === 0) return { updated: 0 };
+
+  const setClauses: string[] = [];
+  const values: any[] = [];
+
+  if (updates.level !== undefined) {
+    setClauses.push('level = ?');
+    values.push(updates.level);
+  }
+  if (updates.scope_projects !== undefined) {
+    setClauses.push('scope_projects = ?');
+    values.push(JSON.stringify(updates.scope_projects));
+  }
+
+  if (setClauses.length === 0) return { updated: 0 };
+
+  setClauses.push("updated_at = datetime('now')");
+  setClauses.push('version = version + 1');
+
+  const placeholders = ids.map(() => '?').join(', ');
+  values.push(...ids);
+
+  const result = db.prepare(`UPDATE principles SET ${setClauses.join(', ')} WHERE id IN (${placeholders})`).run(...values);
+  return { updated: result.changes };
 }
 
 export function deletePrinciple(id: string) {

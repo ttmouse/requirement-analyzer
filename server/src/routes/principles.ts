@@ -9,12 +9,13 @@ import {
   createPrinciple,
   updatePrinciple,
   deletePrinciple,
+  batchUpdatePrinciples,
 } from '../services/database.js';
 
 const router = Router();
 
 const CURRENT_PROMPT_VERSION = '1.0.0';
-const SHARED_PRINCIPLES_PATH = '/Users/douba/.agents/shared/principles.json';
+const SHARED_PRINCIPLES_PATH = '/Users/douba/Projects/requirement-analyzer/principles.json';
 
 router.get('/', async (req: Request, res: Response) => {
   try {
@@ -195,6 +196,38 @@ router.patch('/:id/status', async (req: Request, res: Response) => {
     res.json({ success: true });
   } catch (error: any) {
     console.error('Update principle status error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.patch('/batch', async (req: Request, res: Response) => {
+  try {
+    const { ids, level, scope_projects } = req.body;
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      res.status(400).json({ success: false, error: 'ids 必须是非空数组' });
+      return;
+    }
+
+    if (level !== undefined && !['global', 'project'].includes(level)) {
+      res.status(400).json({ success: false, error: 'level 必须是 global 或 project' });
+      return;
+    }
+
+    const updates: { level?: string; scope_projects?: string[] } = {};
+    if (level !== undefined) updates.level = level;
+    if (scope_projects !== undefined) updates.scope_projects = scope_projects;
+
+    if (Object.keys(updates).length === 0) {
+      res.status(400).json({ success: false, error: '至少需要提供 level 或 scope_projects' });
+      return;
+    }
+
+    const result = batchUpdatePrinciples(ids, updates);
+    syncToSharedFile();
+    res.json({ success: true, data: { updated: result.updated } });
+  } catch (error: any) {
+    console.error('Batch update principles error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

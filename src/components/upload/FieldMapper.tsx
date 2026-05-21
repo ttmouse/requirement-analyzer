@@ -108,13 +108,13 @@ export function FieldMapper() {
             const detected = autoDetect();
             setFieldMapping(detected);
           }}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="text-[14px] text-muted-foreground hover:text-foreground transition-colors"
         >
           自动检测
         </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-[16px] md:grid-cols-2 lg:grid-cols-3">
         {fieldOptions.map((option) => (
           <div key={option.key} className="space-y-2">
             <Label>

@@ -1,6 +1,10 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import type { Principle } from '@/types';
+import { PrincipleFormModal } from './PrincipleFormModal';
+import { PrincipleDetailModal } from './PrincipleDetailModal';
+import { BatchProjectModal } from './BatchProjectModal';
 import {
   Search as SearchIcon,
   Upload,
@@ -9,11 +13,9 @@ import {
   FileText,
   CheckCircle2,
   Layers,
-  SlidersHorizontal,
   ChevronDown,
   Eye,
   Edit3,
-  MoreHorizontal,
   X,
   Star,
   Globe2,
@@ -24,6 +26,7 @@ import {
   Settings,
   History,
   Construction,
+  PowerOff,
 } from 'lucide-react';
 import { AppIcon } from '../ui/icon';
 
@@ -209,18 +212,214 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [formModalOpen, setFormModalOpen] = useState(false);
+  const [editingPrinciple, setEditingPrinciple] = useState<Principle | null>(null);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [viewingPrinciple, setViewingPrinciple] = useState<typeof MOCK_PRINCIPLES[0] | null>(null);
+  const [principles, setPrinciples] = useState<typeof MOCK_PRINCIPLES[0][]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [batchModalOpen, setBatchModalOpen] = useState(false);
   const PAGE_SIZE = 20;
 
+  // Filter states
+  const [filterStatus, setFilterStatus] = useState<string>('全部');
+  const [filterLevel, setFilterLevel] = useState<string>('全部');
+  const [filterTag, setFilterTag] = useState<string>('全部');
+  const [filterProject, setFilterProject] = useState<string>('全部');
+  const [filterType, setFilterType] = useState<string>('全部');
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  // 将 API 数据映射为组件内部格式
+  const mapApiToDisplay = (p: any) => ({
+    id: p.id,
+    title: p.title,
+    summary: p.content?.slice(0, 60) + (p.content?.length > 60 ? '…' : ''),
+    tags: p.applicable_modules ? JSON.parse(p.applicable_modules) : [],
+    priority: p.priority,
+    level: 'global',
+    status: p.status,
+    version: String(p.version || 1),
+    updatedAt: p.updated_at ? new Date(p.updated_at).toLocaleDateString('zh-CN') : '',
+    createdAt: p.created_at ? new Date(p.created_at).toLocaleDateString('zh-CN') : '',
+    hitCount: 0,
+    hitCount7d: 0,
+    scope: {
+      project: '全部项目',
+      businessDomain: '全部业务域',
+      endpoint: '全部端',
+      role: '全部角色',
+      reviewDimension: '全部维度',
+    },
+    content: p.content || '',
+    conditions: [],
+    questions: [],
+  });
+
+  const fetchPrinciples = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/principles');
+      const json = await res.json();
+      if (json.success && json.data) {
+        setPrinciples(json.data.map(mapApiToDisplay));
+      }
+    } catch (e) {
+      console.error('加载原则失败:', e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPrinciples();
+  }, [fetchPrinciples]);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    if (!openDropdown) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('[class*="relative"]')) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openDropdown]);
+
+  const handleFormSubmit = async (data: any) => {
+    try {
+      const isEdit = !!editingPrinciple?.id;
+      const url = isEdit ? `/api/principles/${editingPrinciple.id}` : '/api/principles';
+      const method = isEdit ? 'PUT' : 'POST';
+      const body: Record<string, any> = {
+        title: data.title,
+        content: data.content,
+        applicable_modules: JSON.stringify(data.applicable_modules || []),
+        applicable_scenarios: JSON.stringify(data.applicable_scenarios || []),
+        positive_examples: JSON.stringify(data.positive_examples || []),
+        negative_examples: JSON.stringify(data.negative_examples || []),
+        priority: data.priority ?? 50,
+        status: data.status ?? 'draft',
+        version: data.version ?? 1,
+      };
+      if (isEdit) body.principle = body;
+      await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isEdit ? { principle: body } : { principles: [body] }),
+      });
+      await fetchPrinciples();
+    } catch (e) {
+      console.error('保存原则失败:', e);
+    }
+    setFormModalOpen(false);
+    setEditingPrinciple(null);
+  };
+
+  const handleToggleStatus = async (principle: typeof MOCK_PRINCIPLES[0]) => {
+    const newStatus = principle.status === 'active' ? 'inactive' : 'active';
+    try {
+      const res = await fetch(`/api/principles/${principle.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        await fetchPrinciples();
+      }
+    } catch (e) {
+      console.error('更新状态失败:', e);
+    }
+  };
+
+  // Derive filter options from data
+  const filterOptions = useMemo(() => {
+    const statuses = new Set<string>();
+    const levels = new Set<string>();
+    const tags = new Set<string>();
+    const projects = new Set<string>();
+    principles.forEach((p) => {
+      if (p.status) statuses.add(p.status);
+      if (p.level) levels.add(p.level);
+      if (p.tags) p.tags.forEach((t: string) => tags.add(t));
+      if (p.scope?.project && p.scope.project !== '全部项目') projects.add(p.scope.project);
+    });
+    return {
+      statuses: ['全部', ...Array.from(statuses)],
+      levels: ['全部', ...Array.from(levels)],
+      tags: ['全部', ...Array.from(tags)],
+      projects: ['全部', ...Array.from(projects)],
+      types: ['全部', '产品原则', '技术原则', '运营原则'],
+    };
+  }, [principles]);
+
+  const STATUS_LABELS: Record<string, string> = {
+    '全部': '全部',
+    active: '启用中',
+    inactive: '已停用',
+    draft: '草稿',
+    pending_review: '待审核',
+  };
+
+  const LEVEL_LABELS: Record<string, string> = {
+    '全部': '全部',
+    global: '全局原则',
+    business: '业务域原则',
+    endpoint: '端类型原则',
+    project: '项目原则',
+    business_domain: '业务域原则',
+    role: '角色原则',
+    review_dimension: '评审维度原则',
+  };
+
+  const handleClearFilters = () => {
+    setFilterStatus('全部');
+    setFilterLevel('全部');
+    setFilterTag('全部');
+    setFilterProject('全部');
+    setFilterType('全部');
+    setSearchQuery('');
+    setCurrentPage(1);
+  };
+
   const filteredPrinciples = useMemo(() => {
-    if (!searchQuery) return MOCK_PRINCIPLES;
-    const q = searchQuery.toLowerCase();
-    return MOCK_PRINCIPLES.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q))
-    );
-  }, [searchQuery]);
+    let result = principles;
+
+    // Search query filter
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          (p.summary && p.summary.toLowerCase().includes(q)) ||
+          (p.tags && p.tags.some((t: string) => t.toLowerCase().includes(q)))
+      );
+    }
+
+    // Status filter
+    if (filterStatus !== '全部') {
+      result = result.filter((p) => p.status === filterStatus);
+    }
+
+    // Level filter
+    if (filterLevel !== '全部') {
+      result = result.filter((p) => p.level === filterLevel);
+    }
+
+    // Tag filter
+    if (filterTag !== '全部') {
+      result = result.filter((p) => p.tags && p.tags.includes(filterTag));
+    }
+
+    // Project filter
+    if (filterProject !== '全部') {
+      result = result.filter((p) => p.scope?.project === filterProject);
+    }
+
+    return result;
+  }, [searchQuery, principles, filterStatus, filterLevel, filterTag, filterProject]);
 
   const totalPages = Math.ceil(filteredPrinciples.length / PAGE_SIZE);
   const paginatedPrinciples = filteredPrinciples.slice(
@@ -236,6 +435,77 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
   const handleCloseDrawer = () => {
     setDrawerOpen(false);
     setSelectedPrinciple(null);
+  };
+
+  const handleOpenDetail = (principle: typeof MOCK_PRINCIPLES[0]) => {
+    setViewingPrinciple(principle);
+    setDetailModalOpen(true);
+  };
+
+  const handleDetailEdit = () => {
+    if (!viewingPrinciple) return;
+    const p = viewingPrinciple as any;
+    setEditingPrinciple({
+      id: p.id,
+      title: p.title,
+      content: p.content || '',
+      applicable_modules: [],
+      applicable_scenarios: [],
+      positive_examples: [],
+      negative_examples: [],
+      priority: p.priority,
+      status: p.status as any,
+      version: parseFloat(p.version) || 1,
+      created_at: p.createdAt || '',
+      updated_at: p.updatedAt || '',
+      level: p.level as any,
+      scope: p.scope as any,
+      tags: p.tags || [],
+      review_questions: p.questions || [],
+      conditions: Array.isArray(p.conditions) ? p.conditions.join('\n') : (p.conditions || ''),
+    });
+    setDetailModalOpen(false);
+    setFormModalOpen(true);
+  };
+
+  const handleToggleSelect = (id: string) => {
+    const newSelected = new Set(selectedIds);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedIds(newSelected);
+  };
+
+  const handleToggleSelectAll = () => {
+    if (selectedIds.size === paginatedPrinciples.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(paginatedPrinciples.map(p => p.id)));
+    }
+  };
+
+  const handleBatchProjectUpdate = async (data: { level: 'global' | 'project'; projectId?: string }) => {
+    try {
+      const body: Record<string, any> = {
+        ids: Array.from(selectedIds),
+        level: data.level,
+      };
+      if (data.level === 'project' && data.projectId) {
+        body.scope_projects = [data.projectId];
+      }
+      await fetch('/api/principles/batch', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      setSelectedIds(new Set());
+      setBatchModalOpen(false);
+      await fetchPrinciples();
+    } catch (e) {
+      console.error('批量更新失败:', e);
+    }
   };
 
   const getPriorityClass = (priority: number) => {
@@ -360,7 +630,10 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                 <Download className="w-[14px] h-[14px]" />
                 导出
               </button>
-              <button className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]">
+              <button
+                className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]"
+                onClick={() => { setEditingPrinciple(null); setFormModalOpen(true); }}
+              >
                 <Plus className="w-[14px] h-[14px]" />
                 新建原则
               </button>
@@ -370,7 +643,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
           {/* ─── CONTENT ─── */}
           <div className="px-[28px] py-[16px] pb-[40px]">
             {/* Filter Panel */}
-            <div className="bg-white border border-[#e7eaf0] rounded-[14px] mb-3 overflow-hidden">
+            <div className="bg-white border border-[#e7eaf0] rounded-[14px] mb-3 overflow-visible relative">
               <div className="px-[16px] py-[12px]">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <div className="w-[280px] h-8 bg-white border border-[#e7eaf0] rounded-[10px] flex items-center gap-[8px] px-[12px]">
@@ -379,38 +652,143 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                       type="text"
                       placeholder="搜索原则标题、内容、标签..."
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                       className="flex-1 border-0 outline-none text-[12px] text-[#111827] bg-transparent"
                     />
+                    {searchQuery && (
+                      <X className="w-3.5 h-3.5 text-[#9ca3af] cursor-pointer hover:text-[#475569]" onClick={() => { setSearchQuery(''); setCurrentPage(1); }} />
+                    )}
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
-                    <span className="text-[#6b7280] mr-1.5">状态</span>全部
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
+
+                  {/* Status Filter */}
+                  <div className="relative">
+                    <div
+                      className={`h-8 border rounded-[10px] bg-white flex items-center px-2.5 text-[13px] font-semibold cursor-pointer select-none min-w-[90px] gap-1.5 ${openDropdown === 'status' ? 'border-[#1677ff] ring-1 ring-[#1677ff]/20' : 'border-[#e7eaf0]'} ${filterStatus !== '全部' ? 'text-[#1677ff]' : 'text-[#334155]'}`}
+                      onClick={() => setOpenDropdown(openDropdown === 'status' ? null : 'status')}
+                    >
+                      <span className="text-[#6b7280] mr-1">状态</span>{STATUS_LABELS[filterStatus] || filterStatus}
+                      <ChevronDown className={`w-3.5 h-3.5 ml-auto transition-transform ${openDropdown === 'status' ? 'rotate-180 text-[#1677ff]' : 'text-[#64748b]'}`} />
+                    </div>
+                    {openDropdown === 'status' && (
+                      <div className="absolute top-[calc(100%+4px)] left-0 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 min-w-[120px] py-1">
+                        {filterOptions.statuses.map((s) => (
+                          <div
+                            key={s}
+                            className={`px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#f1f5f9] ${filterStatus === s ? 'text-[#1677ff] font-bold bg-[#eaf3ff]' : 'text-[#334155]'}`}
+                            onClick={() => { setFilterStatus(s); setOpenDropdown(null); setCurrentPage(1); }}
+                          >
+                            {STATUS_LABELS[s] || s}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
-                    <span className="text-[#6b7280] mr-1.5">项目</span>全部
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
+
+                  {/* Project Filter */}
+                  <div className="relative">
+                    <div
+                      className={`h-8 border rounded-[10px] bg-white flex items-center px-2.5 text-[13px] font-semibold cursor-pointer select-none min-w-[90px] gap-1.5 ${openDropdown === 'project' ? 'border-[#1677ff] ring-1 ring-[#1677ff]/20' : 'border-[#e7eaf0]'} ${filterProject !== '全部' ? 'text-[#1677ff]' : 'text-[#334155]'}`}
+                      onClick={() => setOpenDropdown(openDropdown === 'project' ? null : 'project')}
+                    >
+                      <span className="text-[#6b7280] mr-1">项目</span>{filterProject}
+                      <ChevronDown className={`w-3.5 h-3.5 ml-auto transition-transform ${openDropdown === 'project' ? 'rotate-180 text-[#1677ff]' : 'text-[#64748b]'}`} />
+                    </div>
+                    {openDropdown === 'project' && (
+                      <div className="absolute top-[calc(100%+4px)] left-0 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 min-w-[120px] py-1">
+                        {filterOptions.projects.length > 1 ? filterOptions.projects.map((p) => (
+                          <div
+                            key={p}
+                            className={`px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#f1f5f9] ${filterProject === p ? 'text-[#1677ff] font-bold bg-[#eaf3ff]' : 'text-[#334155]'}`}
+                            onClick={() => { setFilterProject(p); setOpenDropdown(null); setCurrentPage(1); }}
+                          >
+                            {p}
+                          </div>
+                        )) : (
+                          <div className="px-3 py-1.5 text-[13px] text-[#9ca3af]">暂无项目数据</div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
-                    <span className="text-[#6b7280] mr-1.5">原则类型</span>产品原则
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
+
+                  {/* Type Filter */}
+                  <div className="relative">
+                    <div
+                      className={`h-8 border rounded-[10px] bg-white flex items-center px-2.5 text-[13px] font-semibold cursor-pointer select-none min-w-[110px] gap-1.5 ${openDropdown === 'type' ? 'border-[#1677ff] ring-1 ring-[#1677ff]/20' : 'border-[#e7eaf0]'} ${filterType !== '全部' ? 'text-[#1677ff]' : 'text-[#334155]'}`}
+                      onClick={() => setOpenDropdown(openDropdown === 'type' ? null : 'type')}
+                    >
+                      <span className="text-[#6b7280] mr-1">原则类型</span>{filterType}
+                      <ChevronDown className={`w-3.5 h-3.5 ml-auto transition-transform ${openDropdown === 'type' ? 'rotate-180 text-[#1677ff]' : 'text-[#64748b]'}`} />
+                    </div>
+                    {openDropdown === 'type' && (
+                      <div className="absolute top-[calc(100%+4px)] left-0 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 min-w-[120px] py-1">
+                        {filterOptions.types.map((t) => (
+                          <div
+                            key={t}
+                            className={`px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#f1f5f9] ${filterType === t ? 'text-[#1677ff] font-bold bg-[#eaf3ff]' : 'text-[#334155]'}`}
+                            onClick={() => { setFilterType(t); setOpenDropdown(null); setCurrentPage(1); }}
+                          >
+                            {t}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
-                    <span className="text-[#6b7280] mr-1.5">标签</span>请选择
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
+
+                  {/* Tag Filter */}
+                  <div className="relative">
+                    <div
+                      className={`h-8 border rounded-[10px] bg-white flex items-center px-2.5 text-[13px] font-semibold cursor-pointer select-none min-w-[90px] gap-1.5 ${openDropdown === 'tag' ? 'border-[#1677ff] ring-1 ring-[#1677ff]/20' : 'border-[#e7eaf0]'} ${filterTag !== '全部' ? 'text-[#1677ff]' : 'text-[#334155]'}`}
+                      onClick={() => setOpenDropdown(openDropdown === 'tag' ? null : 'tag')}
+                    >
+                      <span className="text-[#6b7280] mr-1">标签</span>{filterTag === '全部' ? '请选择' : filterTag}
+                      <ChevronDown className={`w-3.5 h-3.5 ml-auto transition-transform ${openDropdown === 'tag' ? 'rotate-180 text-[#1677ff]' : 'text-[#64748b]'}`} />
+                    </div>
+                    {openDropdown === 'tag' && (
+                      <div className="absolute top-[calc(100%+4px)] left-0 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 min-w-[120px] max-h-[240px] overflow-y-auto py-1">
+                        {filterOptions.tags.length > 1 ? filterOptions.tags.map((t) => (
+                          <div
+                            key={t}
+                            className={`px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#f1f5f9] ${filterTag === t ? 'text-[#1677ff] font-bold bg-[#eaf3ff]' : 'text-[#334155]'}`}
+                            onClick={() => { setFilterTag(t); setOpenDropdown(null); setCurrentPage(1); }}
+                          >
+                            {t === '全部' ? '全部' : t}
+                          </div>
+                        )) : (
+                          <div className="px-3 py-1.5 text-[13px] text-[#9ca3af]">暂无标签数据</div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <div className="h-8 border border-[#e7eaf0] rounded-[10px] bg-white flex items-center justify-between px-2.5 text-[13px] font-semibold text-[#334155]">
-                    <span className="text-[#6b7280] mr-1.5">层级</span>全部
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
+
+                  {/* Level Filter */}
+                  <div className="relative">
+                    <div
+                      className={`h-8 border rounded-[10px] bg-white flex items-center px-2.5 text-[13px] font-semibold cursor-pointer select-none min-w-[90px] gap-1.5 ${openDropdown === 'level' ? 'border-[#1677ff] ring-1 ring-[#1677ff]/20' : 'border-[#e7eaf0]'} ${filterLevel !== '全部' ? 'text-[#1677ff]' : 'text-[#334155]'}`}
+                      onClick={() => setOpenDropdown(openDropdown === 'level' ? null : 'level')}
+                    >
+                      <span className="text-[#6b7280] mr-1">层级</span>{LEVEL_LABELS[filterLevel] || filterLevel}
+                      <ChevronDown className={`w-3.5 h-3.5 ml-auto transition-transform ${openDropdown === 'level' ? 'rotate-180 text-[#1677ff]' : 'text-[#64748b]'}`} />
+                    </div>
+                    {openDropdown === 'level' && (
+                      <div className="absolute top-[calc(100%+4px)] left-0 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 min-w-[130px] py-1">
+                        {filterOptions.levels.map((l) => (
+                          <div
+                            key={l}
+                            className={`px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#f1f5f9] ${filterLevel === l ? 'text-[#1677ff] font-bold bg-[#eaf3ff]' : 'text-[#334155]'}`}
+                            onClick={() => { setFilterLevel(l); setOpenDropdown(null); setCurrentPage(1); }}
+                          >
+                            {LEVEL_LABELS[l] || l}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <button className="h-8 px-[12px] bg-[#f8fafc] border border-[#e7eaf0] rounded-[10px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9] flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                  </button>
-                  <button className="h-8 px-[12px] bg-[#f8fafc] border border-[#e7eaf0] rounded-[10px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9]">
+
+                  <button
+                    className="h-8 px-[12px] bg-[#f8fafc] border border-[#e7eaf0] rounded-[10px] font-bold text-[#334155] text-[12px] hover:bg-[#f1f5f9]"
+                    onClick={handleClearFilters}
+                  >
                     清空
-                  </button>
-                  <button className="h-8 px-[12px] bg-[#1677ff] text-white rounded-[10px] font-bold text-[12px] hover:bg-[#1668dc]">
-                    筛选
                   </button>
                 </div>
               </div>
@@ -419,8 +797,21 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
             {/* Table */}
             <div className="bg-white border border-[#e7eaf0] rounded-xl overflow-hidden">
               <div className="flex justify-between items-center px-3.5 py-2.5 border-b border-[#f0f2f6]">
-                <div className="text-[12px] text-[#6b7280] font-semibold">共 {filteredPrinciples.length} 条</div>
-                <button className="h-8 px-[12px] border border-[#e7eaf0] bg-white rounded-[10px] flex items-center gap-1.5 font-bold text-[#334155] text-[12px] hover:bg-[#f8fafc]">
+                <div className="text-[12px] text-[#6b7280] font-semibold">
+                  共 {filteredPrinciples.length} 条
+                  {selectedIds.size > 0 && (
+                    <span className="ml-2 text-[#1677ff]">已选择 {selectedIds.size} 条</span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setBatchModalOpen(true)}
+                  disabled={selectedIds.size === 0}
+                  className={`h-8 px-[12px] border rounded-[10px] flex items-center gap-1.5 font-bold text-[12px] transition-all ${
+                    selectedIds.size === 0
+                      ? 'border-[#e7eaf0] bg-white text-[#9ca3af] cursor-not-allowed'
+                      : 'border-[#1677ff] bg-[#1677ff] text-white hover:bg-[#1668dc]'
+                  }`}
+                >
                   批量操作 <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -429,7 +820,20 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                 <thead>
                   <tr>
                     <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-10">
-                      <div className="w-4 h-4 border border-[#cbd5e1] rounded" />
+                      <div
+                        className={`w-4 h-4 border rounded cursor-pointer ${
+                          selectedIds.size === paginatedPrinciples.length && paginatedPrinciples.length > 0
+                            ? 'bg-[#1677ff] border-[#1677ff]'
+                            : 'border-[#cbd5e1]'
+                        }`}
+                        onClick={handleToggleSelectAll}
+                      >
+                        {selectedIds.size === paginatedPrinciples.length && paginatedPrinciples.length > 0 && (
+                          <svg className="w-full h-full text-white" viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        )}
+                      </div>
                     </th>
                     <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6] w-[74px]">优先级</th>
                     <th className="text-left text-[12px] text-[#6b7280] font-bold bg-[#fbfcfe] px-2.5 py-[12px] border-b border-[#f0f2f6]">原则</th>
@@ -441,14 +845,32 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedPrinciples.map((principle) => {
+                  {loading ? (
+                    <tr><td colSpan={6} className="text-center py-12 text-[#9ca3af]">加载中…</td></tr>
+                  ) : paginatedPrinciples.length === 0 ? (
+                    <tr><td colSpan={6} className="text-center py-12 text-[#9ca3af]">暂无原则</td></tr>
+                  ) : (
+                  paginatedPrinciples.map((principle) => {
                     const levelStyle = LEVEL_COLORS[principle.level] || LEVEL_COLORS.global;
                     const priorityClass = getPriorityClass(principle.priority);
                     const priorityStyle = PRIORITY_COLORS[priorityClass];
                     return (
                       <tr key={principle.id} className="hover:bg-[#fbfdff]">
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
-                          <div className="w-4 h-4 border border-[#cbd5e1] rounded cursor-pointer" />
+                          <div
+                            className={`w-4 h-4 border rounded cursor-pointer ${
+                              selectedIds.has(principle.id)
+                                ? 'bg-[#1677ff] border-[#1677ff]'
+                                : 'border-[#cbd5e1]'
+                            }`}
+                            onClick={() => handleToggleSelect(principle.id)}
+                          >
+                            {selectedIds.has(principle.id) && (
+                              <svg className="w-full h-full text-white" viewBox="0 0 16 16" fill="none">
+                                <path d="M3 8l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                              </svg>
+                            )}
+                          </div>
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
                           <span
@@ -459,7 +881,10 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                           </span>
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
-                          <div className="font-extrabold text-[#172033] mb-1 max-w-[330px] truncate cursor-pointer hover:text-[#1677ff] hover:underline hover:underline-offset-1">{principle.title}</div>
+                          <div
+                            className="font-extrabold text-[#172033] mb-1 max-w-[330px] truncate cursor-pointer hover:text-[#1677ff] hover:underline hover:underline-offset-1"
+                            onClick={() => handleOpenDetail(principle)}
+                          >{principle.title}</div>
                           <div className="text-[12px] text-[#64748b] max-w-[330px] truncate mb-1.5">{principle.summary}</div>
                           <div className="flex gap-1.5 flex-wrap">
                             {principle.tags.map((tag, i) => (
@@ -494,10 +919,10 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6]">
                           <span
-                            className={`inline-flex h-[24px] min-w-[56px] px-[9px] items-center justify-center rounded-[7px] font-extrabold text-[12px] ${principle.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : 'bg-[#fff4df] text-[#f59e0b]'}`}
+                            className={`inline-flex h-[24px] min-w-[56px] px-[9px] items-center justify-center rounded-[7px] font-extrabold text-[12px] ${principle.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : principle.status === 'inactive' ? 'bg-[#f1f5f9] text-[#64748b]' : 'bg-[#fff4df] text-[#f59e0b]'}`}
                             style={{ lineHeight: 1 }}
                           >
-                            {principle.status === 'active' ? '启用中' : '草稿'}
+                            {principle.status === 'active' ? '启用中' : principle.status === 'inactive' ? '已停用' : '草稿'}
                           </span>
                         </td>
                         <td className="px-2.5 py-2.5 border-b border-[#f0f2f6] text-[12px] text-[#475569]">
@@ -519,16 +944,17 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              className="w-[28px] h-[28px] border border-transparent rounded-[8px] flex items-center justify-center text-[#64748b] hover:border-[#e7eaf0] hover:bg-[#f8fafc]"
-                              title="更多"
+                              onClick={() => handleToggleStatus(principle)}
+                              className={`w-[28px] h-[28px] border border-transparent rounded-[8px] flex items-center justify-center hover:border-[#e7eaf0] hover:bg-[#f8fafc] ${principle.status === 'active' ? 'text-[#f59e0b]' : 'text-[#16a34a]'}`}
+                              title={principle.status === 'active' ? '停用' : '启用'}
                             >
-                              <MoreHorizontal className="w-3.5 h-3.5" />
+                              <PowerOff className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </td>
                       </tr>
                     );
-                  })}
+                  }))}
                 </tbody>
               </table>
 
@@ -588,8 +1014,8 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                 <div>
                   <h2 className="text-[22px] font-extrabold mb-2" style={{ fontWeight: 800 }}>{selectedPrinciple.title}</h2>
                   <div className="flex flex-wrap gap-[8px] items-center text-[12px] text-[#6b7280]">
-                    <span className={`inline-flex h-6 px-[8px] items-center rounded-lg font-extrabold text-[12px] ${selectedPrinciple.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : 'bg-[#fff4df] text-[#f59e0b]'}`}>
-                      {selectedPrinciple.status === 'active' ? '启用中' : '草稿'}
+                    <span className={`inline-flex h-6 px-[8px] items-center rounded-lg font-extrabold text-[12px] ${selectedPrinciple.status === 'active' ? 'bg-[#e9f8ef] text-[#16a34a]' : selectedPrinciple.status === 'inactive' ? 'bg-[#f1f5f9] text-[#64748b]' : 'bg-[#fff4df] text-[#f59e0b]'}`}>
+                      {selectedPrinciple.status === 'active' ? '启用中' : selectedPrinciple.status === 'inactive' ? '已停用' : '草稿'}
                     </span>
                     <span className="text-[12px] px-1.5 py-0.5 rounded bg-[#f1f5f9] text-[#475569] font-bold">v{selectedPrinciple.version}</span>
                     <span>创建于 {selectedPrinciple.createdAt}</span>
@@ -683,7 +1109,33 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
             <div className="border-t border-[#f0f2f6] p-3 flex justify-between items-center">
               <div className="text-[12px] text-[#64748b]">本次详情为全局浮层，不常驻占用列表空间。</div>
               <div className="flex gap-[8px]">
-                <button className="h-8 px-[12px] bg-[#1677ff] text-white rounded-lg font-bold text-[12px] hover:bg-[#1668dc]">
+                <button
+                  className="h-8 px-[12px] bg-[#1677ff] text-white rounded-lg font-bold text-[12px] hover:bg-[#1668dc]"
+                  onClick={() => {
+                    // Map selectedPrinciple (mock) to Principle type for the form
+                    const p = selectedPrinciple as any;
+                    setEditingPrinciple({
+                      id: p.id,
+                      title: p.title,
+                      content: p.content,
+                      applicable_modules: [],
+                      applicable_scenarios: [],
+                      positive_examples: [],
+                      negative_examples: [],
+                      priority: p.priority,
+                      status: p.status as any,
+                      version: parseFloat(p.version) || 1,
+                      created_at: p.createdAt,
+                      updated_at: p.updatedAt,
+                      level: p.level as any,
+                      scope: p.scope as any,
+                      tags: p.tags,
+                      review_questions: p.questions,
+                      conditions: Array.isArray(p.conditions) ? p.conditions.join('\n') : (p.conditions || ''),
+                    });
+                    setFormModalOpen(true);
+                  }}
+                >
                   编辑
                 </button>
                 <button className="h-8 px-[12px] border border-[#e7eaf0] bg-white rounded-lg font-bold text-[12px] text-[#334155] hover:bg-[#f8fafc]">
@@ -697,6 +1149,28 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
           </>
         )}
       </aside>
+
+      <PrincipleFormModal
+        open={formModalOpen}
+        editingId={editingPrinciple?.id ?? null}
+        initialData={editingPrinciple}
+        onClose={() => { setFormModalOpen(false); setEditingPrinciple(null); }}
+        onSubmit={handleFormSubmit}
+      />
+
+      <PrincipleDetailModal
+        open={detailModalOpen}
+        principle={viewingPrinciple}
+        onClose={() => { setDetailModalOpen(false); setViewingPrinciple(null); }}
+        onEdit={handleDetailEdit}
+      />
+
+      <BatchProjectModal
+        open={batchModalOpen}
+        selectedCount={selectedIds.size}
+        onClose={() => setBatchModalOpen(false)}
+        onConfirm={handleBatchProjectUpdate}
+      />
     </div>
   );
 }

@@ -43,17 +43,17 @@ export function ResultsTable() {
   return (
     <div className="rounded-2xl border bg-card overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-[14px]">
           <thead>
             <tr className="border-b bg-muted/30">
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">ID</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">摘要</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">诉求类型</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">真需求</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">真实问题</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">优先级</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">处理建议</th>
-              <th className="px-4 py-3.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider"></th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">ID</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">摘要</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">诉求类型</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">真需求</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">真实问题</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">优先级</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider">处理建议</th>
+              <th className="px-[16px] py-3.5 text-left font-medium text-muted-foreground text-[12px] uppercase tracking-wider"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -62,21 +62,21 @@ export function ResultsTable() {
                 key={item.id}
                 className="group hover:bg-muted/20 transition-colors duration-150"
               >
-                <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">{item.id}</td>
-                <td className="px-4 py-3.5 max-w-[180px]">
-                  <span className="text-sm truncate block" title={item.analysis?.summary}>
+                <td className="px-[16px] py-3.5 font-mono text-[12px] text-muted-foreground">{item.id}</td>
+                <td className="px-[16px] py-3.5 max-w-[180px]">
+                  <span className="text-[14px] truncate block" title={item.analysis?.summary}>
                     {item.analysis?.summary || item.originalRequest.slice(0, 25) + '...'}
                   </span>
                 </td>
-                <td className="px-4 py-3.5">
+                <td className="px-[16px] py-3.5">
                   <Badge
                     variant={item.analysis?.request_type === '方案式诉求' ? 'warning' : 'secondary'}
-                    className="text-xs"
+                    className="text-[12px]"
                   >
                     {item.analysis?.request_type || '-'}
                   </Badge>
                 </td>
-                <td className="px-4 py-3.5">
+                <td className="px-[16px] py-3.5">
                   <Badge
                     variant={
                       item.analysis?.is_real_requirement === '是'
@@ -85,27 +85,27 @@ export function ResultsTable() {
                         ? 'destructive'
                         : 'outline'
                     }
-                    className="text-xs"
+                    className="text-[12px]"
                   >
                     {item.analysis?.is_real_requirement || '-'}
                   </Badge>
                 </td>
-                <td className="px-4 py-3.5 max-w-[160px]">
-                  <span className="text-sm text-muted-foreground truncate block" title={item.analysis?.real_problem}>
+                <td className="px-[16px] py-3.5 max-w-[160px]">
+                  <span className="text-[14px] text-muted-foreground truncate block" title={item.analysis?.real_problem}>
                     {item.analysis?.real_problem || '-'}
                   </span>
                 </td>
-                <td className="px-4 py-3.5">
-                  <Badge variant={getPriorityVariant(item.analysis?.priority)} className="text-xs font-mono">
+                <td className="px-[16px] py-3.5">
+                  <Badge variant={getPriorityVariant(item.analysis?.priority)} className="text-[12px] font-mono">
                     {item.analysis?.priority || '-'}
                   </Badge>
                 </td>
-                <td className="px-4 py-3.5">
-                  <Badge variant="outline" className="text-xs">
+                <td className="px-[16px] py-3.5">
+                  <Badge variant="outline" className="text-[12px]">
                     {item.analysis?.handling_suggestion || '-'}
                   </Badge>
                 </td>
-                <td className="px-4 py-3.5">
+                <td className="px-[16px] py-3.5">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -128,12 +128,12 @@ export function ResultsTable() {
                 <path d="M21 21l-4.35-4.35"/>
               </svg>
             </div>
-            <p className="text-sm text-muted-foreground">没有匹配的数据</p>
+            <p className="text-[14px] text-muted-foreground">没有匹配的数据</p>
           </div>
         )}
       </div>
 
-      <div className="border-t bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex items-center justify-between">
+      <div className="border-t bg-muted/20 px-[16px] py-[12px] text-[12px] text-muted-foreground flex items-center justify-between">
         <span>显示 {filteredItems.length} / {items.length} 条数据</span>
         <span className="font-mono">{Math.round((filteredItems.length / items.length) * 100)}% 匹配</span>
       </div>

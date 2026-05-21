@@ -98,7 +98,7 @@ export function UploadZone({ onFileSelected }: UploadZoneProps) {
         <div className="absolute inset-0 skeleton-shimmer" />
       )}
 
-      <div className="flex flex-col items-center justify-center gap-4 p-10 text-center relative z-0">
+      <div className="flex flex-col items-center justify-center gap-[16px] p-10 text-center relative z-0">
         {isReady ? (
           <>
             <div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center">
@@ -106,7 +106,7 @@ export function UploadZone({ onFileSelected }: UploadZoneProps) {
             </div>
             <div>
               <p className="font-semibold text-foreground">文件已加载</p>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-[14px] text-muted-foreground mt-1">
                 {columnNames.length} 个字段，{useAppStore.getState().excelData?.length || 0} 条数据
               </p>
             </div>
@@ -120,7 +120,7 @@ export function UploadZone({ onFileSelected }: UploadZoneProps) {
             </div>
             <div>
               <p className="font-semibold text-foreground">解析中...</p>
-              <p className="text-sm text-muted-foreground mt-1">正在读取文件内容</p>
+              <p className="text-[14px] text-muted-foreground mt-1">正在读取文件内容</p>
             </div>
           </>
         ) : (
@@ -136,7 +136,7 @@ export function UploadZone({ onFileSelected }: UploadZoneProps) {
             </div>
             <div>
               <p className="font-semibold text-foreground">点击或拖拽上传 Excel/CSV 文件</p>
-              <p className="text-sm text-muted-foreground mt-1">支持 .xlsx, .xls, .csv 格式</p>
+              <p className="text-[14px] text-muted-foreground mt-1">支持 .xlsx, .xls, .csv 格式</p>
             </div>
           </>
         )}

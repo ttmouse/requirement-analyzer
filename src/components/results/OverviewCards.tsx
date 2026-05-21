@@ -31,7 +31,7 @@ function StatCard({ label, value, index, accent }: { label: string; value: numbe
         <div className={`text-3xl font-bold tracking-tight ${accent.replace('bg-', 'text-')}`}>
           {value}
         </div>
-        <div className="text-sm text-muted-foreground mt-1">{label}</div>
+        <div className="text-[14px] text-muted-foreground mt-1">{label}</div>
       </div>
     </div>
   );
@@ -63,7 +63,7 @@ export function OverviewCards() {
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-[16px]">
       {cards.map((card, index) => (
         <StatCard key={card.label} {...card} index={index} />
       ))}

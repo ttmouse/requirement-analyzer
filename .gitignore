@@ -34,3 +34,4 @@ npm-debug.log*
 
 # 类型生成
 *.tsbuildinfo
+node_modules/

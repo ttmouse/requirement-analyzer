@@ -228,12 +228,12 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] pb-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] pb-[32px]">
       <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 w-full max-w-3xl max-h-[84vh] overflow-y-auto bg-background rounded-2xl shadow-2xl border border-border">
         {/* Sticky header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-border bg-background rounded-t-2xl">
-          <h2 className="text-base font-semibold">{editingId ? '编辑原则' : '新增原则'}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between px-[24px] py-[16px] border-b border-border bg-background rounded-t-2xl">
+          <h2 className="text-[16px] font-semibold">{editingId ? '编辑原则' : '新增原则'}</h2>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground">
             <X className="w-4 h-4" />
           </button>
@@ -243,38 +243,38 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
           <div className="p-6 space-y-6">
             {/* Title */}
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1.5">原则标题 *</label>
+              <label className="block text-[12px] font-medium text-foreground mb-1.5">原则标题 *</label>
               <input
                 type="text"
                 value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 placeholder="如：141平台对接需求优先评审"
                 required
-                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
               />
             </div>
 
             {/* Content */}
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1.5">原则内容 *</label>
+              <label className="block text-[12px] font-medium text-foreground mb-1.5">原则内容 *</label>
               <textarea
                 value={formData.content}
                 onChange={e => setFormData({ ...formData, content: e.target.value })}
                 placeholder="描述这条原则的核心判断标准..."
                 required
                 rows={3}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
               />
             </div>
 
             {/* Level + Priority + Status */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-[16px]">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">原则层级</label>
+                <label className="block text-[12px] font-medium text-foreground mb-1.5">原则层级</label>
                 <select
                   value={formData.level}
                   onChange={e => setFormData({ ...formData, level: e.target.value as PrincipleLevel })}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm cursor-pointer outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] cursor-pointer outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 >
                   {PRINCIPLE_LEVEL_ORDER.map(lvl => (
                     <option key={lvl} value={lvl}>{PRINCIPLE_LEVEL_LABELS[lvl]}</option>
@@ -282,22 +282,22 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">优先级 (1-100)</label>
+                <label className="block text-[12px] font-medium text-foreground mb-1.5">优先级 (1-100)</label>
                 <input
                   type="number"
                   min={1}
                   max={100}
                   value={formData.priority}
                   onChange={e => setFormData({ ...formData, priority: parseInt(e.target.value) || 50 })}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">状态</label>
+                <label className="block text-[12px] font-medium text-foreground mb-1.5">状态</label>
                 <select
                   value={formData.status}
                   onChange={e => setFormData({ ...formData, status: e.target.value as PrincipleStatus })}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm cursor-pointer outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] cursor-pointer outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 >
                   <option value="draft">草稿</option>
                   <option value="pending_review">待审核</option>
@@ -309,44 +309,44 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
 
             {/* Conditions */}
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1.5">适用条件</label>
+              <label className="block text-[12px] font-medium text-foreground mb-1.5">适用条件</label>
               <textarea
                 value={formData.conditions}
                 onChange={e => setFormData({ ...formData, conditions: e.target.value })}
                 placeholder="触发此原则的条件描述..."
                 rows={2}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
               />
             </div>
 
             {/* Modules + Scenarios */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-[16px]">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">适用模块</label>
+                <label className="block text-[12px] font-medium text-foreground mb-1.5">适用模块</label>
                 <input
                   type="text"
                   value={formData.applicable_modules}
                   onChange={e => setFormData({ ...formData, applicable_modules: e.target.value })}
                   placeholder="逗号分隔：镇街版,企业版"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 />
                 <p className="text-[10px] text-muted-foreground mt-1">决定哪些模块被注入此原则</p>
               </div>
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">适用场景</label>
+                <label className="block text-[12px] font-medium text-foreground mb-1.5">适用场景</label>
                 <input
                   type="text"
                   value={formData.applicable_scenarios}
                   onChange={e => setFormData({ ...formData, applicable_scenarios: e.target.value })}
                   placeholder="逗号分隔：需求评审,流程设计"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 />
               </div>
             </div>
 
             {/* Scope multi-dimension */}
             <div>
-              <label className="block text-xs font-medium text-foreground mb-2">适用范围（多维）</label>
+              <label className="block text-[12px] font-medium text-foreground mb-2">适用范围（多维）</label>
               <div className="grid grid-cols-2 gap-x-4 gap-y-3 bg-muted/30 rounded-xl p-4">
                 {(['projects', 'business_domains', 'endpoint_types', 'user_roles', 'review_dimensions'] as const).map(key => (
                   <div key={key}>
@@ -360,15 +360,15 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
                         onChange={e => setScopeInputs(prev => ({ ...prev, [key]: e.target.value }))}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addScopeItem(key); } }}
                         placeholder="输入后回车添加"
-                        className="flex-1 px-2.5 py-1.5 rounded-md border border-input bg-background text-xs outline-none focus:ring-2 focus:ring-ring/30"
+                        className="flex-1 px-2.5 py-1.5 rounded-md border border-input bg-background text-[12px] outline-none focus:ring-2 focus:ring-ring/30"
                       />
-                      <button type="button" onClick={() => addScopeItem(key)} className="px-2 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground text-xs">
+                      <button type="button" onClick={() => addScopeItem(key)} className="px-[8px] rounded-md bg-muted hover:bg-muted/80 text-muted-foreground text-[12px]">
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
-                    <div className="flex flex-wrap gap-1 mt-1.5">
+                    <div className="flex flex-wrap gap-[4px] mt-1.5">
                       {(formData.scope as any)[key].map((item: string, idx: number) => (
-                        <span key={idx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-muted border border-border text-muted-foreground">
+                        <span key={idx} className="inline-flex items-center gap-[4px] px-[8px] py-0.5 rounded text-[10px] bg-muted border border-border text-muted-foreground">
                           {item}
                           <button type="button" onClick={() => removeScopeItem(key, idx)} className="hover:text-foreground">
                             <X className="w-2.5 h-2.5" />
@@ -383,7 +383,7 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
 
             {/* Tags */}
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1.5">标签</label>
+              <label className="block text-[12px] font-medium text-foreground mb-1.5">标签</label>
               <div className="flex gap-1.5 mb-2">
                 <input
                   type="text"
@@ -391,15 +391,15 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
                   onChange={e => setNewTag(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
                   placeholder="输入标签后回车"
-                  className="flex-1 px-3.5 py-2 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                  className="flex-1 px-3.5 py-[8px] rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                 />
-                <button type="button" onClick={addTag} className="px-3 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground">
+                <button type="button" onClick={addTag} className="px-[12px] rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {formData.tags.filter(Boolean).map((tag, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-muted border border-border text-muted-foreground">
+                  <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-[4px] rounded-md text-[12px] bg-muted border border-border text-muted-foreground">
                     {tag}
                     <button type="button" onClick={() => removeTag(idx)} className="hover:text-foreground">
                       <X className="w-3 h-3" />
@@ -412,18 +412,18 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
             {/* Review Questions */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-foreground">评审问题</label>
-                <button type="button" onClick={() => addArrayItem('review_questions')} className="text-xs text-primary hover:underline">+ 添加问题</button>
+                <label className="block text-[12px] font-medium text-foreground">评审问题</label>
+                <button type="button" onClick={() => addArrayItem('review_questions')} className="text-[12px] text-primary hover:underline">+ 添加问题</button>
               </div>
               <div className="space-y-2">
                 {formData.review_questions.map((q, idx) => (
-                  <div key={idx} className="flex gap-2">
+                  <div key={idx} className="flex gap-[8px]">
                     <input
                       type="text"
                       value={q}
                       onChange={e => handleArrayField('review_questions', idx, e.target.value)}
                       placeholder={`评审问题 ${idx + 1}`}
-                      className="flex-1 px-3.5 py-2 rounded-lg border border-input bg-background text-sm outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                      className="flex-1 px-3.5 py-[8px] rounded-lg border border-input bg-background text-[14px] outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                     />
                     <button type="button" onClick={() => removeArrayItem('review_questions', idx)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -436,18 +436,18 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
             {/* Positive Examples */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-foreground">正面案例</label>
-                <button type="button" onClick={() => addArrayItem('positive_examples')} className="text-xs text-primary hover:underline">+ 添加案例</button>
+                <label className="block text-[12px] font-medium text-foreground">正面案例</label>
+                <button type="button" onClick={() => addArrayItem('positive_examples')} className="text-[12px] text-primary hover:underline">+ 添加案例</button>
               </div>
               <div className="space-y-2">
                 {formData.positive_examples.map((ex, idx) => (
-                  <div key={idx} className="flex gap-2">
+                  <div key={idx} className="flex gap-[8px]">
                     <textarea
                       value={ex}
                       onChange={e => handleArrayField('positive_examples', idx, e.target.value)}
                       placeholder="符合此原则的诉求示例..."
                       rows={2}
-                      className="flex-1 px-3.5 py-2 rounded-lg border border-input bg-background text-sm resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                      className="flex-1 px-3.5 py-[8px] rounded-lg border border-input bg-background text-[14px] resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                     />
                     <button type="button" onClick={() => removeArrayItem('positive_examples', idx)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground self-start mt-1">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -460,18 +460,18 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
             {/* Negative Examples */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-foreground">反面案例</label>
-                <button type="button" onClick={() => addArrayItem('negative_examples')} className="text-xs text-primary hover:underline">+ 添加案例</button>
+                <label className="block text-[12px] font-medium text-foreground">反面案例</label>
+                <button type="button" onClick={() => addArrayItem('negative_examples')} className="text-[12px] text-primary hover:underline">+ 添加案例</button>
               </div>
               <div className="space-y-2">
                 {formData.negative_examples.map((ex, idx) => (
-                  <div key={idx} className="flex gap-2">
+                  <div key={idx} className="flex gap-[8px]">
                     <textarea
                       value={ex}
                       onChange={e => handleArrayField('negative_examples', idx, e.target.value)}
                       placeholder="不符合此原则的诉求示例..."
                       rows={2}
-                      className="flex-1 px-3.5 py-2 rounded-lg border border-input bg-background text-sm resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
+                      className="flex-1 px-3.5 py-[8px] rounded-lg border border-input bg-background text-[14px] resize-none outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition-all"
                     />
                     <button type="button" onClick={() => removeArrayItem('negative_examples', idx)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground self-start mt-1">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -483,7 +483,7 @@ export function PrincipleFormModal({ open, editingId, initialData, onClose, onSu
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-background rounded-b-2xl">
+          <div className="sticky bottom-0 z-10 flex items-center justify-end gap-[12px] px-[24px] py-[16px] border-t border-border bg-background rounded-b-2xl">
             <Button type="button" variant="outline" onClick={onClose}>
               取消
             </Button>
