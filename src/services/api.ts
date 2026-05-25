@@ -295,6 +295,47 @@ export async function extractPrincipleFromAnalysis(
   };
 }
 
+export async function getCandidates(): Promise<{ success: boolean; data?: Principle[]; error?: string }> {
+  try {
+    const response = await fetch('/api/principles/candidates');
+    return response.json();
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function approveCandidate(
+  id: string,
+  notes?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const response = await fetch(`/api/principles/${id}/approve-candidate`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notes }),
+    });
+    return response.json();
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function rejectCandidate(
+  id: string,
+  reason: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const response = await fetch(`/api/principles/${id}/reject-candidate`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    });
+    return response.json();
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
 export async function batchCreatePrinciples(
   principles: Array<{
     title: string;
