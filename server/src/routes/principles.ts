@@ -10,6 +10,9 @@ import {
   updatePrinciple,
   deletePrinciple,
   batchUpdatePrinciples,
+  getCandidates,
+  approveCandidate,
+  rejectCandidate,
 } from '../services/database.js';
 
 const router = Router();
@@ -34,6 +37,54 @@ router.get('/active', async (req: Request, res: Response) => {
     res.json({ success: true, data: principles });
   } catch (error: any) {
     console.error('Get active principles error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/candidates', async (req: Request, res: Response) => {
+  try {
+    const candidates = getCandidates();
+    res.json({ success: true, data: candidates });
+  } catch (error: any) {
+    console.error('Get candidates error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.patch('/:id/approve-candidate', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const { notes } = req.body;
+    const result = approveCandidate(id, notes);
+    if (result.changes === 0) {
+      res.status(404).json({ success: false, error: '候选原则不存在或已被处理' });
+      return;
+    }
+    syncToSharedFile();
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error('Approve candidate error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.patch('/:id/reject-candidate', async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const { reason } = req.body;
+    if (!reason) {
+      res.status(400).json({ success: false, error: '拒绝理由不能为空' });
+      return;
+    }
+    const result = rejectCandidate(id, reason);
+    if (result.changes === 0) {
+      res.status(404).json({ success: false, error: '候选原则不存在或已被处理' });
+      return;
+    }
+    syncToSharedFile();
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error('Reject candidate error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

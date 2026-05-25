@@ -251,6 +251,10 @@ export function createPrinciple(principle: {
   tags?: string[];
   conditions?: string;
   review_questions?: string[];
+  type?: string;
+  summary?: string;
+  source_type?: string;
+  source_refs?: string[];
 }) {
   return db.prepare(`
     INSERT INTO principles (
@@ -260,8 +264,9 @@ export function createPrinciple(principle: {
       priority, status,
       level,
       scope_projects, scope_business_domains, scope_endpoint_types, scope_user_roles, scope_review_dimensions,
-      tags, conditions, review_questions
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      tags, conditions, review_questions,
+      type, summary, source_type, source_refs
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     principle.id,
     principle.title,
@@ -280,7 +285,11 @@ export function createPrinciple(principle: {
     JSON.stringify(principle.scope_review_dimensions || []),
     JSON.stringify(principle.tags || []),
     principle.conditions || '',
-    JSON.stringify(principle.review_questions || [])
+    JSON.stringify(principle.review_questions || []),
+    principle.type || 'product',
+    principle.summary || '',
+    principle.source_type || 'manual',
+    JSON.stringify(principle.source_refs || [])
   );
 }
 
@@ -302,6 +311,16 @@ export function updatePrinciple(id: string, updates: {
   tags?: string[];
   conditions?: string;
   review_questions?: string[];
+  type?: string;
+  summary?: string;
+  source_type?: string;
+  source_refs?: string[];
+  is_candidate?: number;
+  source_row_id?: string | null;
+  source_analysis_id?: string | null;
+  ai_generated_raw?: string | null;
+  reviewer_notes?: string | null;
+  reviewed_at?: string | null;
 }) {
   const setClauses: string[] = [];
   const values: any[] = [];
@@ -374,6 +393,46 @@ export function updatePrinciple(id: string, updates: {
     setClauses.push('review_questions = ?');
     values.push(JSON.stringify(updates.review_questions));
   }
+  if (updates.type !== undefined) {
+    setClauses.push('type = ?');
+    values.push(updates.type);
+  }
+  if (updates.summary !== undefined) {
+    setClauses.push('summary = ?');
+    values.push(updates.summary);
+  }
+  if (updates.source_type !== undefined) {
+    setClauses.push('source_type = ?');
+    values.push(updates.source_type);
+  }
+  if (updates.source_refs !== undefined) {
+    setClauses.push('source_refs = ?');
+    values.push(JSON.stringify(updates.source_refs));
+  }
+  if (updates.is_candidate !== undefined) {
+    setClauses.push('is_candidate = ?');
+    values.push(updates.is_candidate);
+  }
+  if (updates.source_row_id !== undefined) {
+    setClauses.push('source_row_id = ?');
+    values.push(updates.source_row_id);
+  }
+  if (updates.source_analysis_id !== undefined) {
+    setClauses.push('source_analysis_id = ?');
+    values.push(updates.source_analysis_id);
+  }
+  if (updates.ai_generated_raw !== undefined) {
+    setClauses.push('ai_generated_raw = ?');
+    values.push(updates.ai_generated_raw);
+  }
+  if (updates.reviewer_notes !== undefined) {
+    setClauses.push('reviewer_notes = ?');
+    values.push(updates.reviewer_notes);
+  }
+  if (updates.reviewed_at !== undefined) {
+    setClauses.push('reviewed_at = ?');
+    values.push(updates.reviewed_at);
+  }
 
   if (setClauses.length === 0) return;
 
@@ -437,6 +496,42 @@ export function batchUpdatePrinciples(ids: string[], updates: {
 
 export function deletePrinciple(id: string) {
   return db.prepare('DELETE FROM principles WHERE id = ?').run(id);
+}
+
+// ── 候选原则管理 ──
+
+export function getCandidates() {
+  return db.prepare(`
+    SELECT * FROM principles
+    WHERE is_candidate = 1
+    ORDER BY created_at DESC
+  `).all();
+}
+
+export function approveCandidate(id: string, notes?: string) {
+  return db.prepare(`
+    UPDATE principles
+    SET is_candidate = 0,
+        status = 'active',
+        reviewer_notes = ?,
+        reviewed_at = datetime('now'),
+        updated_at = datetime('now'),
+        version = version + 1
+    WHERE id = ? AND is_candidate = 1
+  `).run(notes || null, id);
+}
+
+export function rejectCandidate(id: string, reason: string) {
+  return db.prepare(`
+    UPDATE principles
+    SET is_candidate = 0,
+        status = 'inactive',
+        reviewer_notes = ?,
+        reviewed_at = datetime('now'),
+        updated_at = datetime('now'),
+        version = version + 1
+    WHERE id = ? AND is_candidate = 1
+  `).run(reason, id);
 }
 
 export function getPrinciplesByModules(modules: string[]) {

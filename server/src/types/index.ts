@@ -100,4 +100,15 @@ export interface Principle {
   tags: string[];
   conditions: string;
   review_questions: string[];
+  // Phase 2: 候选原则 + 来源追溯
+  type: string;
+  summary: string;
+  source_type: string;
+  source_refs: string[];
+  is_candidate: number;
+  source_row_id: string | null;
+  source_analysis_id: string | null;
+  ai_generated_raw: string | null;
+  reviewer_notes: string | null;
+  reviewed_at: string | null;
 }
