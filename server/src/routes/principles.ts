@@ -68,7 +68,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status } = req.body;
+    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status, level, scope_projects, scope_business_domains, scope_endpoint_types, scope_user_roles, scope_review_dimensions, tags, conditions, review_questions } = req.body;
 
     if (!title || !content) {
       res.status(400).json({ success: false, error: 'title 和 content 是必填字段' });
@@ -86,6 +86,15 @@ router.post('/', async (req: Request, res: Response) => {
       negative_examples: negative_examples || [],
       priority: priority || 50,
       status: status || 'draft',
+      level: level || 'global',
+      scope_projects: scope_projects || [],
+      scope_business_domains: scope_business_domains || [],
+      scope_endpoint_types: scope_endpoint_types || [],
+      scope_user_roles: scope_user_roles || [],
+      scope_review_dimensions: scope_review_dimensions || [],
+      tags: tags || [],
+      conditions: conditions || '',
+      review_questions: review_questions || [],
     });
 
     syncToSharedFile();
@@ -126,6 +135,15 @@ router.post('/batch', async (req: Request, res: Response) => {
         negative_examples: p.negative_examples || [],
         priority: p.priority || 50,
         status: p.status || 'draft',
+        level: p.level || 'global',
+        scope_projects: p.scope_projects || [],
+        scope_business_domains: p.scope_business_domains || [],
+        scope_endpoint_types: p.scope_endpoint_types || [],
+        scope_user_roles: p.scope_user_roles || [],
+        scope_review_dimensions: p.scope_review_dimensions || [],
+        tags: p.tags || [],
+        conditions: p.conditions || '',
+        review_questions: p.review_questions || [],
       });
       createdIds.push(id);
     }
@@ -154,7 +172,7 @@ router.put('/:id', async (req: Request, res: Response) => {
       return;
     }
 
-    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status } = req.body;
+    const { title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status, level, scope_projects, scope_business_domains, scope_endpoint_types, scope_user_roles, scope_review_dimensions, tags, conditions, review_questions } = req.body;
 
     updatePrinciple(id, {
       title,
@@ -165,6 +183,15 @@ router.put('/:id', async (req: Request, res: Response) => {
       negative_examples,
       priority,
       status,
+      level,
+      scope_projects,
+      scope_business_domains,
+      scope_endpoint_types,
+      scope_user_roles,
+      scope_review_dimensions,
+      tags,
+      conditions,
+      review_questions,
     });
 
     syncToSharedFile();

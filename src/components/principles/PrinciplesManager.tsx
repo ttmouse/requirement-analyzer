@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import type { Principle } from '@/types';
 import { PrincipleFormModal } from './PrincipleFormModal';
 import { PrincipleDetailModal } from './PrincipleDetailModal';
@@ -10,9 +10,6 @@ import {
   Upload,
   Download,
   Plus,
-  FileText,
-  CheckCircle2,
-  Layers,
   ChevronDown,
   Eye,
   Edit3,
@@ -20,15 +17,8 @@ import {
   Star,
   Globe2,
   MonitorSmartphone,
-  Users,
-  Workflow,
-  BarChart3,
-  Settings,
-  History,
-  Construction,
   PowerOff,
 } from 'lucide-react';
-import { AppIcon } from '../ui/icon';
 
 // Mock data for demo
 const MOCK_PRINCIPLES = [
@@ -203,14 +193,34 @@ const PRIORITY_COLORS: Record<string, { bg: string; text: string }> = {
   p70: { bg: '#f1f5f9', text: '#64748b' },
 };
 
-interface PrinciplesManagerProps {
-  onOpenSettings?: () => void;
+function HeaderSection({ onNewPrinciple }: { onNewPrinciple: () => void }) {
+  return (
+    <header className="h-[76px] bg-white/88 backdrop-blur-[10px] border-b border-[#e7eaf0] flex items-center justify-between px-[28px] sticky top-0 z-20">
+      <div>
+        <h1 className="text-[22px] font-extrabold leading-tight">原则管理</h1>
+        <p className="text-[13px] text-[#6b7280] mt-1 leading-tight">管理 AI 产品评审规则，支持全局原则与项目原则</p>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
+          <Upload className="w-[14px] h-[14px]" />导入原则
+        </button>
+        <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
+          <Download className="w-[14px] h-[14px]" />导出
+        </button>
+        <button className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]" onClick={onNewPrinciple}>
+          <Plus className="w-[14px] h-[14px]" />新建原则
+        </button>
+      </div>
+    </header>
+  );
 }
 
-export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerProps) {
+export default function PrinciplesManager() {
   const [selectedPrinciple, setSelectedPrinciple] = useState<typeof MOCK_PRINCIPLES[0] | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingPrinciple, setEditingPrinciple] = useState<Principle | null>(null);
@@ -229,15 +239,16 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
   const [filterProject, setFilterProject] = useState<string>('全部');
   const [filterType, setFilterType] = useState<string>('全部');
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const openDropdownRef = useRef<string | null>(null);
 
   // 将 API 数据映射为组件内部格式
   const mapApiToDisplay = (p: any) => ({
     id: p.id,
     title: p.title,
     summary: p.content?.slice(0, 60) + (p.content?.length > 60 ? '…' : ''),
-    tags: p.applicable_modules ? JSON.parse(p.applicable_modules) : [],
+    tags: p.tags ? JSON.parse(p.tags) : (p.applicable_modules ? JSON.parse(p.applicable_modules) : []),
     priority: p.priority,
-    level: 'global',
+    level: p.level || 'global',
     status: p.status,
     version: String(p.version || 1),
     updatedAt: p.updated_at ? new Date(p.updated_at).toLocaleDateString('zh-CN') : '',
@@ -252,8 +263,8 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
       reviewDimension: '全部维度',
     },
     content: p.content || '',
-    conditions: [],
-    questions: [],
+    conditions: p.conditions || '',
+    questions: p.review_questions ? JSON.parse(p.review_questions) : [],
   });
 
   const fetchPrinciples = useCallback(async () => {
@@ -275,10 +286,15 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
     fetchPrinciples();
   }, [fetchPrinciples]);
 
-  // Close dropdown on click outside
+  // 保持 ref 与 state 同步
   useEffect(() => {
-    if (!openDropdown) return;
+    openDropdownRef.current = openDropdown;
+  }, [openDropdown]);
+
+  // Close dropdown on click outside — ref 模式，只绑定一次
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
+      if (!openDropdownRef.current) return;
       const target = e.target as HTMLElement;
       if (!target.closest('[class*="relative"]')) {
         setOpenDropdown(null);
@@ -286,7 +302,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [openDropdown]);
+  }, []);
 
   const handleFormSubmit = async (data: any) => {
     try {
@@ -303,6 +319,16 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
         priority: data.priority ?? 50,
         status: data.status ?? 'draft',
         version: data.version ?? 1,
+        // Phase 1: 前端已有但数据库没有的字段
+        level: data.level ?? 'global',
+        scope_projects: data.scope?.projects ?? [],
+        scope_business_domains: data.scope?.business_domains ?? [],
+        scope_endpoint_types: data.scope?.endpoint_types ?? [],
+        scope_user_roles: data.scope?.user_roles ?? [],
+        scope_review_dimensions: data.scope?.review_dimensions ?? [],
+        tags: data.tags ?? [],
+        conditions: data.conditions ?? '',
+        review_questions: data.review_questions ?? [],
       };
       if (isEdit) body.principle = body;
       await fetch(url, {
@@ -381,6 +407,8 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
     setFilterProject('全部');
     setFilterType('全部');
     setSearchQuery('');
+    setDebouncedSearchQuery('');
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
     setCurrentPage(1);
   };
 
@@ -419,7 +447,7 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
     }
 
     return result;
-  }, [searchQuery, principles, filterStatus, filterLevel, filterTag, filterProject]);
+  }, [debouncedSearchQuery, principles, filterStatus, filterLevel, filterTag, filterProject]);
 
   const totalPages = Math.ceil(filteredPrinciples.length / PAGE_SIZE);
   const paginatedPrinciples = filteredPrinciples.slice(
@@ -520,125 +548,8 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
   return (
     <div className="min-h-screen bg-[#f7f8fb] overflow-x-hidden">
       <div className="flex">
-        <aside className="w-[236px] bg-white border-r border-[#e7eaf0] px-[16px] py-[20px] fixed inset-y-0 left-0 z-10">
-            <div className="flex items-center gap-[12px] mb-6">
-              <div className="w-[34px] h-[34px] rounded-[11px] bg-gradient-to-br from-[#e7f0ff] to-[#f3f7ff] flex items-center justify-center text-[#1677ff]">
-                <BarChart3 className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-[18px] font-extrabold">诉求分析 AI</div>
-                <div className="text-[12px] mt-0.5 text-[#6b7280]">原始诉求 → 真实需求</div>
-              </div>
-            </div>
-
-            {/* 工作区 */}
-            <div className="mb-5">
-              <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">工作区</div>
-              <div className="space-y-0.5">
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />工作台
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={Upload} className="w-[15px] h-[15px]" />诉求管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={SearchIcon} className="w-[15px] h-[15px]" />分析任务
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={CheckCircle2} className="w-[15px] h-[15px]" />分析结果
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={Download} className="w-[15px] h-[15px]" />导出记录
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-              </div>
-            </div>
-
-            <div className="h-px bg-[#f0f2f6] my-4" />
-
-            {/* 规则系统 */}
-            <div className="mb-5">
-              <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">规则系统</div>
-              <div className="space-y-0.5">
-                <div className="h-10 flex items-center gap-2.5 px-2.5 bg-[#eaf3ff] text-[#1677ff] rounded-[10px] font-bold cursor-pointer">
-                  <AppIcon icon={Layers} className="w-[15px] h-[15px]" />原则管理
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={Workflow} className="w-[15px] h-[15px]" />原则关系
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />项目管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={Layers} className="w-[15px] h-[15px]" />业务域管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={Users} className="w-[15px] h-[15px]" />角色管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={MonitorSmartphone} className="w-[15px] h-[15px]" />端类型管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={BarChart3} className="w-[15px] h-[15px]" />评审维度管理
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-              </div>
-            </div>
-
-            <div className="h-px bg-[#f0f2f6] my-4" />
-
-            {/* 系统配置 */}
-            <div>
-              <div className="text-[12px] text-[#9ca3af] px-2.5 pb-2 font-semibold">系统配置</div>
-              <div className="space-y-0.5">
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] hover:bg-[#f1f5f9] cursor-pointer" onClick={onOpenSettings}>
-                  <AppIcon icon={Settings} className="w-[15px] h-[15px]" />模型配置
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={FileText} className="w-[15px] h-[15px]" />Prompt 版本
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-                <div className="h-10 flex items-center gap-2.5 px-2.5 text-[#475569] rounded-[10px] cursor-not-allowed opacity-45 select-none" title="即将上线">
-                  <AppIcon icon={History} className="w-[15px] h-[15px]" />操作日志
-                  <Construction className="w-3 h-3 ml-auto text-amber-500" />
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <main className="flex-1 overflow-x-auto ml-[236px]">
-          <header className="h-[76px] bg-white/88 backdrop-blur-[10px] border-b border-[#e7eaf0] flex items-center justify-between px-[28px] sticky top-0 z-20">
-            <div>
-              <h1 className="text-[22px] font-extrabold leading-tight">原则管理</h1>
-              <p className="text-[13px] text-[#6b7280] mt-1 leading-tight">管理 AI 产品评审规则，支持全局原则与项目原则</p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
-                <Upload className="w-[14px] h-[14px]" />
-                导入原则
-              </button>
-              <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
-                <Download className="w-[14px] h-[14px]" />
-                导出
-              </button>
-              <button
-                className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]"
-                onClick={() => { setEditingPrinciple(null); setFormModalOpen(true); }}
-              >
-                <Plus className="w-[14px] h-[14px]" />
-                新建原则
-              </button>
-            </div>
-          </header>
+        <main className="flex-1 overflow-x-auto">
+          <HeaderSection onNewPrinciple={() => { setEditingPrinciple(null); setFormModalOpen(true); }} />
 
           {/* ─── CONTENT ─── */}
           <div className="px-[28px] py-[16px] pb-[40px]">
@@ -652,11 +563,17 @@ export default function PrinciplesManager({ onOpenSettings }: PrinciplesManagerP
                       type="text"
                       placeholder="搜索原则标题、内容、标签..."
                       value={searchQuery}
-                      onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSearchQuery(val);
+                        setCurrentPage(1);
+                        if (debounceTimer.current) clearTimeout(debounceTimer.current);
+                        debounceTimer.current = setTimeout(() => setDebouncedSearchQuery(val), 150);
+                      }}
                       className="flex-1 border-0 outline-none text-[12px] text-[#111827] bg-transparent"
                     />
                     {searchQuery && (
-                      <X className="w-3.5 h-3.5 text-[#9ca3af] cursor-pointer hover:text-[#475569]" onClick={() => { setSearchQuery(''); setCurrentPage(1); }} />
+                      <X className="w-3.5 h-3.5 text-[#9ca3af] cursor-pointer hover:text-[#475569]" onClick={() => { setSearchQuery(''); setDebouncedSearchQuery(''); setCurrentPage(1); if (debounceTimer.current) clearTimeout(debounceTimer.current); }} />
                     )}
                   </div>
 

@@ -195,6 +195,15 @@ export async function createPrinciple(principle: {
   negative_examples?: string[];
   priority?: number;
   status?: PrincipleStatus;
+  level?: string;
+  scope_projects?: string[];
+  scope_business_domains?: string[];
+  scope_endpoint_types?: string[];
+  scope_user_roles?: string[];
+  scope_review_dimensions?: string[];
+  tags?: string[];
+  conditions?: string;
+  review_questions?: string[];
 }): Promise<{ success: boolean; data?: { id: string }; error?: string }> {
   try {
     const response = await fetch('/api/principles', {
@@ -219,6 +228,15 @@ export async function updatePrinciple(
     negative_examples: string[];
     priority: number;
     status: PrincipleStatus;
+    level: string;
+    scope_projects: string[];
+    scope_business_domains: string[];
+    scope_endpoint_types: string[];
+    scope_user_roles: string[];
+    scope_review_dimensions: string[];
+    tags: string[];
+    conditions: string;
+    review_questions: string[];
   }>
 ): Promise<{ success: boolean; error?: string }> {
   try {

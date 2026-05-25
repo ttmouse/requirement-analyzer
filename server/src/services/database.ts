@@ -242,10 +242,26 @@ export function createPrinciple(principle: {
   negative_examples?: string[];
   priority?: number;
   status?: string;
+  level?: string;
+  scope_projects?: string[];
+  scope_business_domains?: string[];
+  scope_endpoint_types?: string[];
+  scope_user_roles?: string[];
+  scope_review_dimensions?: string[];
+  tags?: string[];
+  conditions?: string;
+  review_questions?: string[];
 }) {
   return db.prepare(`
-    INSERT INTO principles (id, title, content, applicable_modules, applicable_scenarios, positive_examples, negative_examples, priority, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO principles (
+      id, title, content,
+      applicable_modules, applicable_scenarios,
+      positive_examples, negative_examples,
+      priority, status,
+      level,
+      scope_projects, scope_business_domains, scope_endpoint_types, scope_user_roles, scope_review_dimensions,
+      tags, conditions, review_questions
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     principle.id,
     principle.title,
@@ -255,7 +271,16 @@ export function createPrinciple(principle: {
     JSON.stringify(principle.positive_examples || []),
     JSON.stringify(principle.negative_examples || []),
     principle.priority || 50,
-    principle.status || 'draft'
+    principle.status || 'draft',
+    principle.level || 'global',
+    JSON.stringify(principle.scope_projects || []),
+    JSON.stringify(principle.scope_business_domains || []),
+    JSON.stringify(principle.scope_endpoint_types || []),
+    JSON.stringify(principle.scope_user_roles || []),
+    JSON.stringify(principle.scope_review_dimensions || []),
+    JSON.stringify(principle.tags || []),
+    principle.conditions || '',
+    JSON.stringify(principle.review_questions || [])
   );
 }
 
@@ -270,6 +295,13 @@ export function updatePrinciple(id: string, updates: {
   status?: string;
   level?: string;
   scope_projects?: string[];
+  scope_business_domains?: string[];
+  scope_endpoint_types?: string[];
+  scope_user_roles?: string[];
+  scope_review_dimensions?: string[];
+  tags?: string[];
+  conditions?: string;
+  review_questions?: string[];
 }) {
   const setClauses: string[] = [];
   const values: any[] = [];
@@ -314,6 +346,34 @@ export function updatePrinciple(id: string, updates: {
     setClauses.push('scope_projects = ?');
     values.push(JSON.stringify(updates.scope_projects));
   }
+  if (updates.scope_business_domains !== undefined) {
+    setClauses.push('scope_business_domains = ?');
+    values.push(JSON.stringify(updates.scope_business_domains));
+  }
+  if (updates.scope_endpoint_types !== undefined) {
+    setClauses.push('scope_endpoint_types = ?');
+    values.push(JSON.stringify(updates.scope_endpoint_types));
+  }
+  if (updates.scope_user_roles !== undefined) {
+    setClauses.push('scope_user_roles = ?');
+    values.push(JSON.stringify(updates.scope_user_roles));
+  }
+  if (updates.scope_review_dimensions !== undefined) {
+    setClauses.push('scope_review_dimensions = ?');
+    values.push(JSON.stringify(updates.scope_review_dimensions));
+  }
+  if (updates.tags !== undefined) {
+    setClauses.push('tags = ?');
+    values.push(JSON.stringify(updates.tags));
+  }
+  if (updates.conditions !== undefined) {
+    setClauses.push('conditions = ?');
+    values.push(updates.conditions);
+  }
+  if (updates.review_questions !== undefined) {
+    setClauses.push('review_questions = ?');
+    values.push(JSON.stringify(updates.review_questions));
+  }
 
   if (setClauses.length === 0) return;
 
@@ -327,6 +387,10 @@ export function updatePrinciple(id: string, updates: {
 export function batchUpdatePrinciples(ids: string[], updates: {
   level?: string;
   scope_projects?: string[];
+  scope_business_domains?: string[];
+  scope_endpoint_types?: string[];
+  scope_user_roles?: string[];
+  scope_review_dimensions?: string[];
 }) {
   if (ids.length === 0) return { updated: 0 };
   if (Object.keys(updates).length === 0) return { updated: 0 };
@@ -341,6 +405,22 @@ export function batchUpdatePrinciples(ids: string[], updates: {
   if (updates.scope_projects !== undefined) {
     setClauses.push('scope_projects = ?');
     values.push(JSON.stringify(updates.scope_projects));
+  }
+  if (updates.scope_business_domains !== undefined) {
+    setClauses.push('scope_business_domains = ?');
+    values.push(JSON.stringify(updates.scope_business_domains));
+  }
+  if (updates.scope_endpoint_types !== undefined) {
+    setClauses.push('scope_endpoint_types = ?');
+    values.push(JSON.stringify(updates.scope_endpoint_types));
+  }
+  if (updates.scope_user_roles !== undefined) {
+    setClauses.push('scope_user_roles = ?');
+    values.push(JSON.stringify(updates.scope_user_roles));
+  }
+  if (updates.scope_review_dimensions !== undefined) {
+    setClauses.push('scope_review_dimensions = ?');
+    values.push(JSON.stringify(updates.scope_review_dimensions));
   }
 
   if (setClauses.length === 0) return { updated: 0 };

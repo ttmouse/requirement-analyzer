@@ -90,4 +90,14 @@ export interface Principle {
   version: number;
   created_at: string;
   updated_at: string;
+  // Phase 1: 前端已有但数据库没有的字段
+  level: string;
+  scope_projects: string[];
+  scope_business_domains: string[];
+  scope_endpoint_types: string[];
+  scope_user_roles: string[];
+  scope_review_dimensions: string[];
+  tags: string[];
+  conditions: string;
+  review_questions: string[];
 }
