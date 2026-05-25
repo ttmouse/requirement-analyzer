@@ -309,17 +309,15 @@ export default function PrinciplesManager() {
       const isEdit = !!editingPrinciple?.id;
       const url = isEdit ? `/api/principles/${editingPrinciple.id}` : '/api/principles';
       const method = isEdit ? 'PUT' : 'POST';
-      const body: Record<string, any> = {
+      const body = {
         title: data.title,
         content: data.content,
-        applicable_modules: JSON.stringify(data.applicable_modules || []),
-        applicable_scenarios: JSON.stringify(data.applicable_scenarios || []),
-        positive_examples: JSON.stringify(data.positive_examples || []),
-        negative_examples: JSON.stringify(data.negative_examples || []),
+        applicable_modules: data.applicable_modules || [],
+        applicable_scenarios: data.applicable_scenarios || [],
+        positive_examples: data.positive_examples || [],
+        negative_examples: data.negative_examples || [],
         priority: data.priority ?? 50,
         status: data.status ?? 'draft',
-        version: data.version ?? 1,
-        // Phase 1: 前端已有但数据库没有的字段
         level: data.level ?? 'global',
         scope_projects: data.scope?.projects ?? [],
         scope_business_domains: data.scope?.business_domains ?? [],
@@ -330,11 +328,10 @@ export default function PrinciplesManager() {
         conditions: data.conditions ?? '',
         review_questions: data.review_questions ?? [],
       };
-      if (isEdit) body.principle = body;
       await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(isEdit ? { principle: body } : { principles: [body] }),
+        body: JSON.stringify(body),
       });
       await fetchPrinciples();
     } catch (e) {
