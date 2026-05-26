@@ -605,3 +605,48 @@ export function getPrincipleUsage(principleId: string) {
     FROM principle_usage WHERE principle_id = ?
   `).get(principleId);
 }
+
+// ── Eval 管理 ──
+
+export function getEvalCases() {
+  return db.prepare('SELECT * FROM eval_cases ORDER BY created_at DESC').all();
+}
+
+export function getEvalCase(id: string) {
+  return db.prepare('SELECT * FROM eval_cases WHERE id = ?').get(id);
+}
+
+export function createEvalCase(evalCase: {
+  id: string; title: string; input_text: string;
+  context?: string; expected_findings?: string;
+  related_principle_ids?: string; tags?: string;
+}) {
+  return db.prepare(`
+    INSERT INTO eval_cases (id, title, input_text, context, expected_findings, related_principle_ids, tags)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(evalCase.id, evalCase.title, evalCase.input_text,
+    evalCase.context || '{}', evalCase.expected_findings || '[]',
+    evalCase.related_principle_ids || '[]', evalCase.tags || '[]');
+}
+
+export function deleteEvalCase(id: string) {
+  db.prepare('DELETE FROM eval_runs WHERE eval_case_id = ?').run(id);
+  return db.prepare('DELETE FROM eval_cases WHERE id = ?').run(id);
+}
+
+export function getEvalRuns(evalCaseId: string) {
+  return db.prepare('SELECT * FROM eval_runs WHERE eval_case_id = ? ORDER BY created_at DESC').all(evalCaseId);
+}
+
+export function createEvalRun(run: {
+  id: string; eval_case_id: string;
+  run_type?: string; status?: string;
+  ai_output?: string; compliance?: string;
+  evaluator_notes?: string; passed?: number;
+}) {
+  return db.prepare(`
+    INSERT INTO eval_runs (id, eval_case_id, run_type, status, ai_output, compliance, evaluator_notes, passed)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(run.id, run.eval_case_id, run.run_type || 'manual', run.status || 'pending',
+    run.ai_output || null, run.compliance || null, run.evaluator_notes || null, run.passed ?? null);
+}

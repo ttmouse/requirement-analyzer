@@ -10,6 +10,7 @@ import exportRouter from './routes/export.js';
 import extractRouter from './routes/extract.js';
 import healthRouter from './routes/health.js';
 import principlesRouter from './routes/principles.js';
+import evalRouter from './routes/eval.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,6 +24,8 @@ app.locals.config = {
   apiBaseUrl: process.env.AI_BASE_URL || 'https://api.minimax.io/anthropic',
   apiKey: process.env.AI_API_KEY || '',
   model: process.env.AI_MODEL || 'MiniMax-M2.7',
+  // 动态提示词：从 smart_mapping.md 生成分析提示词
+  useDynamicPrompt: process.env.USE_DYNAMIC_PROMPT !== 'false',
 };
 
 app.locals.fieldMapping = null;
@@ -37,6 +40,7 @@ app.use('/api/export', exportRouter);
 app.use('/api/extract', extractRouter);
 app.use('/api/health', healthRouter);
 app.use('/api/principles', principlesRouter);
+app.use('/api/eval', evalRouter);
 
 app.get('/', (req, res) => {
   res.json({

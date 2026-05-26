@@ -102,6 +102,61 @@ router.get('/export', async (req: Request, res: Response) => {
   }
 });
 
+router.get('/export/markdown', async (req: Request, res: Response) => {
+  try {
+    const principles = getActivePrinciples() as any[];
+    const lines: string[] = [];
+    lines.push('# 产品设计原则库\n');
+    for (const p of principles) {
+      lines.push(`## ${p.title}`);
+      lines.push('');
+      lines.push(`**优先级**: ${p.priority} | **状态**: ${p.status} | **版本**: v${p.version}`);
+      lines.push('');
+      lines.push(p.content || '');
+      lines.push('');
+      if (p.tags && p.tags !== '[]') {
+        const tags = JSON.parse(p.tags);
+        if (tags.length > 0) lines.push(`标签: ${tags.join(', ')}`);
+      }
+      lines.push('---');
+      lines.push('');
+    }
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.send(lines.join('\n'));
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/export/prompt', async (req: Request, res: Response) => {
+  try {
+    const principles = getActivePrinciples() as any[];
+    const lines: string[] = [];
+    lines.push('# 以下是你需要遵守的产品设计原则\n');
+    for (let i = 0; i < principles.length; i++) {
+      const p = principles[i];
+      lines.push(`## 原则 ${i + 1}: ${p.title}`);
+      lines.push(p.content || '');
+      lines.push('');
+      if (p.positive_examples && p.positive_examples !== '[]') {
+        const ex = JSON.parse(p.positive_examples);
+        if (ex.length > 0) lines.push(`正面案例: ${ex.join('; ')}`);
+      }
+      if (p.negative_examples && p.negative_examples !== '[]') {
+        const ex = JSON.parse(p.negative_examples);
+        if (ex.length > 0) lines.push(`反面案例: ${ex.join('; ')}`);
+      }
+      lines.push('');
+    }
+    lines.push('---');
+    lines.push('请严格遵循以上原则进行产品分析。');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.send(lines.join('\n'));
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const id = req.params.id as string;
