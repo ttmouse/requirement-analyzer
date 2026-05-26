@@ -1,63 +1,112 @@
 import { createProvider } from '../providers/index.js';
 import type { AnalysisResult, ChatMessage, AIProviderType, AIProvider, Principle } from '../types/index.js';
+import { PromptGenerator, FALLBACK_SYSTEM_PROMPT } from './promptGenerator.js';
+import { logAnalysis } from './analysisLogger.js';
 
-const SYSTEM_PROMPT = `你是资深产品经理，擅长分析用户诉求、识别真实需求、还原业务问题。
+export const CURRENT_PROMPT_VERSION = '2.0.0-dynamic';
 
-# 核心能力
-1. 区分"问题"和"解决方案" - 用户往往提出方案而非问题
-2. 识别诉求类型 - 产品问题、运营问题、培训问题、个例问题
-3. 还原真实需求 - 把表层表达还原为深层业务目标
-4. 判断是否应进入产品需求池
-
-# 诉求类型定义
-- 真实需求：真正的产品功能缺失或体验问题
-- 方案式诉求：用户提出了解决方案但没说明原问题
-- 问题反馈：系统缺陷或故障
-- 使用疑问：不知道怎么使用
-- 培训问题：需要培训才能解决
-- 运营问题：运营流程或策略导致
-- 个例问题：只影响个别用户
-- 重复需求：已有解决方案
-- 情绪抱怨：情绪发泄而非实际问题
-- 信息不足：无法判断需要更多信息
-- 其他：无法归类
-
-# 方案污染程度定义
-- 无：用户只描述问题或期望
-- 低：顺带提了解决方案
-- 中：主要在说解决方案
-- 高：整个诉求就是方案
-
-# 输出要求
-- 严格返回 JSON 格式，不要包含其他文字
-- 所有字段必须填写，没有则填"待确认"
-- 追问问题必须具体，不要空泛`;
-
-export const CURRENT_PROMPT_VERSION = '1.0.0';
+export interface AIServiceConfig {
+  providerType: AIProviderType;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  /** 是否启用动态提示词生成（从 smart_mapping.md 生成） */
+  useDynamicPrompt?: boolean;
+}
 
 export class AIService {
   public provider: AIProvider;
+  private useDynamicPrompt: boolean;
+  private promptGenerator: PromptGenerator | null = null;
 
-  constructor(config: {
-    providerType: AIProviderType;
-    baseUrl: string;
-    apiKey: string;
-    model: string;
-  }) {
+  constructor(config: AIServiceConfig) {
     this.provider = createProvider(config.providerType, config.baseUrl, config.apiKey, config.model);
+    this.useDynamicPrompt = config.useDynamicPrompt ?? true;
+
+    if (this.useDynamicPrompt) {
+      this.promptGenerator = new PromptGenerator(this.provider);
+    }
   }
 
   async analyze(
     originalRequest: string,
     context?: Record<string, string>,
-    principles?: Principle[]
+    principles?: Principle[],
+    /** 可选的请求标识，用于日志跟踪 */
+    requestId?: string
   ): Promise<AnalysisResult> {
-    const messages = this.buildMessages(originalRequest, context, principles);
-    const response = await this.provider.chat(messages);
-    return this.parseResponse(response);
+    const startTime = Date.now();
+    let mode: 'dynamic' | 'static' = 'static';
+    let mdVersion = 'none';
+    let systemPrompt = FALLBACK_SYSTEM_PROMPT;
+
+    // ── 第 1 步：动态生成系统提示词 ──
+    if (this.useDynamicPrompt && this.promptGenerator) {
+      try {
+        const genResult = await this.promptGenerator.generate(originalRequest, context);
+        systemPrompt = genResult.prompt;
+        mdVersion = genResult.mdVersion;
+        mode = 'dynamic';
+        console.log(`[AIService] Dynamic prompt generated (mdVersion=${mdVersion.slice(0, 12)}...)`);
+      } catch (err) {
+        console.error('[AIService] Prompt generation error, using fallback:', err);
+        // keep default systemPrompt
+      }
+    }
+
+    // ── 第 2 步：用生成的提示词执行分析 ──
+    const messages = this.buildMessages(systemPrompt, originalRequest, context, principles);
+
+    let response: string;
+    let parseSuccess = true;
+    let result: AnalysisResult;
+
+    try {
+      response = await this.provider.chat(messages);
+      result = this.parseResponse(response);
+    } catch (err: any) {
+      response = err.message || 'Unknown error';
+      parseSuccess = false;
+
+      // 记录失败日志
+      const duration = Date.now() - startTime;
+      logAnalysis({
+        timestamp: new Date().toISOString(),
+        inputPreview: originalRequest.slice(0, 200),
+        generatedPromptPreview: systemPrompt.slice(0, 300),
+        outputPreview: response.slice(0, 200),
+        outputLength: response.length,
+        durationMs: duration,
+        success: false,
+        mdVersion,
+        mode,
+        error: err.message,
+      });
+
+      throw err;
+    }
+
+    // ── 第 3 步：记录成功日志 ──
+    const duration = Date.now() - startTime;
+    logAnalysis({
+      timestamp: new Date().toISOString(),
+      inputPreview: originalRequest.slice(0, 200),
+      generatedPromptPreview: systemPrompt.slice(0, 300),
+      outputPreview: JSON.stringify(result).slice(0, 200),
+      outputLength: response.length,
+      durationMs: duration,
+      success: true,
+      mdVersion,
+      mode,
+    });
+
+    console.log(`[AIService] Analysis complete: ${result.request_type} | ${result.priority} | ${duration}ms`);
+
+    return result;
   }
 
   private buildMessages(
+    systemPrompt: string,
     originalRequest: string,
     context?: Record<string, string>,
     principles?: Principle[]
@@ -83,10 +132,26 @@ export class AIService {
         if (p.negative_examples && p.negative_examples.length > 0) {
           text += `\n反面案例: ${p.negative_examples.join('; ')}`;
         }
+        // 格式化 checklist
+        let checklistStr = '';
+        const checklist = typeof p.checklist === 'string'
+          ? (() => { try { return JSON.parse(p.checklist); } catch { return []; } })()
+          : (p.checklist || []);
+        if (checklist.length > 0) {
+          checklistStr = '\n📋 检查清单：';
+          for (const item of checklist) {
+            const question = typeof item === 'string' ? item : (item.question || '');
+            const expected = typeof item === 'string' ? '' : (item.expected || '');
+            checklistStr += `\n- [ ] ${question}${expected ? `（期望: ${expected}）` : ''}`;
+          }
+        }
+        text += checklistStr;
         return text;
       }).join('\n');
 
-      userPrompt += `\n\n## 需求判断原则库${principlesText}`;
+      if (principlesText) {
+        userPrompt += `\n\n## 需求判断原则库${principlesText}`;
+      }
     }
 
     userPrompt += `
@@ -108,11 +173,14 @@ export class AIService {
   "follow_up_questions": ["追问问题列表，没有则空数组"],
   "product_judgement": "产品经理视角的判断",
   "risk_warning": ["风险提示列表"],
-  "next_step": ["建议下一步动作列表"]
+  "next_step": ["建议下一步动作列表"],
+  "principles_compliance": [
+    {"principle_id": "原则ID(如果有引用)", "applied": true, "reason": "分析中参考了该原则的判断标准"}
+  ]
 }`;
 
     return [
-      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
     ];
   }
