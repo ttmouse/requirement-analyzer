@@ -206,9 +206,16 @@ function HeaderSection({ onNewPrinciple }: { onNewPrinciple: () => void }) {
         <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
           <Upload className="w-[14px] h-[14px]" />导入原则
         </button>
-        <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
-          <Download className="w-[14px] h-[14px]" />导出
-        </button>
+        <div className="relative group">
+          <button className="h-[34px] px-[14px] border border-[#e7eaf0] bg-white rounded-[9px] flex items-center gap-[8px] font-bold text-[#334155] text-[14px] hover:bg-[#f8fafc]">
+            <Download className="w-[14px] h-[14px]" />导出
+          </button>
+          <div className="absolute right-0 top-full mt-1 bg-white border border-[#e7eaf0] rounded-[10px] shadow-lg z-50 hidden group-hover:block min-w-[160px] py-1">
+            <a href="/api/principles/export" target="_blank" className="block px-3.5 py-2 text-[13px] text-[#334155] hover:bg-[#f8fafc]">JSON</a>
+            <a href="/api/principles/export/markdown" target="_blank" className="block px-3.5 py-2 text-[13px] text-[#334155] hover:bg-[#f8fafc]">Markdown</a>
+            <a href="/api/principles/export/prompt" target="_blank" className="block px-3.5 py-2 text-[13px] text-[#334155] hover:bg-[#f8fafc]">Prompt 格式</a>
+          </div>
+        </div>
         <button className="h-[34px] px-[14px] bg-[#1677ff] text-white rounded-[9px] flex items-center gap-[8px] font-bold text-[14px] hover:bg-[#1668dc]" onClick={onNewPrinciple}>
           <Plus className="w-[14px] h-[14px]" />新建原则
         </button>

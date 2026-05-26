@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAppStore } from './stores/appStore';
 import { UploadZone } from './components/upload/UploadZone';
 import { PastePanel } from './components/upload/PastePanel';
@@ -10,6 +10,7 @@ import { FilterBar } from './components/results/FilterBar';
 import { ResultsTable } from './components/results/ResultsTable';
 import { DetailDrawer } from './components/results/DetailDrawer';
 import PrinciplesManager from './components/principles/PrinciplesManager';
+import EvalManager from './components/principles/EvalManager';
 import { Button } from './components/ui/button';
 import { Progress } from './components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
@@ -272,18 +273,14 @@ function PlaceholderPage({ title }: { title: string }) {
 
 function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const location = useLocation();
-  const isPrinciplesPage = location.pathname === '/principles';
-
   return (
     <div className="min-h-screen bg-[#f7f8fb] flex">
-      {/* PrinciplesManager has its own complete sidebar - don't render shared Sidebar for /principles */}
-      {!isPrinciplesPage && <Sidebar onOpenSettings={() => setSettingsOpen(true)} />}
+      <Sidebar onOpenSettings={() => setSettingsOpen(true)} />
 
-      <main className={`flex-1 ${isPrinciplesPage ? '' : ''}`}>
+      <main className="flex-1 ml-[236px]">
         <Routes>
           <Route path="/" element={<Navigate to="/principles" replace />} />
-          <Route path="/principles" element={<PrinciplesManager onOpenSettings={() => setSettingsOpen(true)} />} />
+          <Route path="/principles" element={<PrinciplesManager />} />
           <Route path="/analyze" element={<AnalysisPage />} />
           <Route path="/principle-relations" element={<PlaceholderPage title="原则关系" />} />
           <Route path="/projects" element={<PlaceholderPage title="项目管理" />} />
@@ -291,6 +288,7 @@ function App() {
           <Route path="/roles" element={<PlaceholderPage title="角色管理" />} />
           <Route path="/endpoints" element={<PlaceholderPage title="端类型管理" />} />
           <Route path="/review-dimensions" element={<PlaceholderPage title="评审维度管理" />} />
+          <Route path="/eval" element={<EvalManager />} />
           <Route path="/system-config" element={<PlaceholderPage title="系统配置" />} />
           <Route path="/prompt-versions" element={<PlaceholderPage title="Prompt 版本" />} />
           <Route path="/operation-logs" element={<PlaceholderPage title="操作日志" />} />

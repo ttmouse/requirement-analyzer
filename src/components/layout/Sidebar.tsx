@@ -33,6 +33,7 @@ const navItems: NavItem[] = [
 ];
 
 const ruleSystemItems: NavItem[] = [
+  { path: '/eval', label: 'Eval 评测', icon: BarChart3 },
   { path: '/principle-relations', label: '原则关系', icon: Workflow, disabled: true },
   { path: '/projects', label: '项目管理', icon: FileText, disabled: true },
   { path: '/business-domains', label: '业务域管理', icon: Layers, disabled: true },
