@@ -156,6 +156,22 @@ export function DetailDrawer() {
               </section>
             )}
 
+            {/* 提炼为原则按钮 */}
+            {item.analysis && (
+              <section>
+                <button
+                  onClick={() => {
+                    // TODO: 调用 extractPrinciple API
+                    // 需要实现: POST /api/principles/extract-from-analysis { analysisId }
+                    alert('提炼功能将在后续版本中接入，需接入 AI 分析接口');
+                  }}
+                  className="w-full h-10 border border-dashed border-[#1677ff] text-[#1677ff] rounded-xl font-bold text-[13px] hover:bg-[#eaf3ff] transition-colors"
+                >
+                  + 从本次分析提炼为原则
+                </button>
+              </section>
+            )}
+
             {(item.principlesUsed || item.promptVersion) && (
               <section>
                 <h3 className="mb-2 text-[14px] font-medium text-muted-foreground">分析溯源</h3>

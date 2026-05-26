@@ -4,7 +4,9 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import type { Principle } from '@/types';
 import { PrincipleFormModal } from './PrincipleFormModal';
 import { PrincipleDetailModal } from './PrincipleDetailModal';
+import { PrincipleReviewModal } from './PrincipleReviewModal';
 import { BatchProjectModal } from './BatchProjectModal';
+import { getCandidates, approveCandidate, rejectCandidate } from '../../services/api';
 import {
   Search as SearchIcon,
   Upload,
@@ -230,6 +232,12 @@ export default function PrinciplesManager() {
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [batchModalOpen, setBatchModalOpen] = useState(false);
+  // 候选原则 Tab
+  const [activeTab, setActiveTab] = useState<'principles' | 'candidates'>('principles');
+  const [candidates, setCandidates] = useState<any[]>([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState<any>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const PAGE_SIZE = 20;
 
   // Filter states
@@ -282,9 +290,29 @@ export default function PrinciplesManager() {
     }
   }, []);
 
+  const fetchCandidates = useCallback(async () => {
+    try {
+      setCandidatesLoading(true);
+      const res = await getCandidates();
+      if (res.success && res.data) {
+        setCandidates(res.data);
+      }
+    } catch (e) {
+      console.error('加载候选原则失败:', e);
+    } finally {
+      setCandidatesLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchPrinciples();
   }, [fetchPrinciples]);
+
+  useEffect(() => {
+    if (activeTab === 'candidates') {
+      fetchCandidates();
+    }
+  }, [activeTab, fetchCandidates]);
 
   // 保持 ref 与 state 同步
   useEffect(() => {
@@ -550,6 +578,54 @@ export default function PrinciplesManager() {
 
           {/* ─── CONTENT ─── */}
           <div className="px-[28px] py-[16px] pb-[40px]">
+            {/* Tab Switcher */}
+            <div className="flex items-center gap-0 mb-3 bg-white border border-[#e7eaf0] rounded-[14px] p-1 w-fit">
+              <button
+                onClick={() => setActiveTab('principles')}
+                className={`h-8 px-4 rounded-[10px] text-[13px] font-bold transition-all ${activeTab === 'principles' ? 'bg-[#1677ff] text-white shadow-sm' : 'text-[#64748b] hover:text-[#334155]'}`}
+              >
+                全部原则
+              </button>
+              <button
+                onClick={() => setActiveTab('candidates')}
+                className={`h-8 px-4 rounded-[10px] text-[13px] font-bold transition-all ${activeTab === 'candidates' ? 'bg-[#1677ff] text-white shadow-sm' : 'text-[#64748b] hover:text-[#334155]'}`}
+              >
+                候选原则 {candidates.length > 0 && <span className="ml-1 text-[11px] opacity-80">({candidates.length})</span>}
+              </button>
+            </div>
+
+            {activeTab === 'candidates' ? (
+              /* ── 候选原则列表 ── */
+              <div className="bg-white border border-[#e7eaf0] rounded-[14px]">
+                {candidatesLoading ? (
+                  <div className="p-8 text-center text-[#9ca3af] text-[14px]">加载中...</div>
+                ) : candidates.length === 0 ? (
+                  <div className="p-8 text-center text-[#9ca3af] text-[14px]">暂无可审核的候选原则。AI 分析完成后可提炼候选原则。</div>
+                ) : (
+                  <div>
+                    {candidates.map((c) => (
+                      <div key={c.id} className="px-5 py-4 border-b border-[#f0f2f6] last:border-b-0 flex items-center justify-between hover:bg-[#fafbfc]">
+                        <div className="flex-1 min-w-0 mr-4">
+                          <div className="text-[14px] font-semibold text-[#0f172a] truncate">{c.title}</div>
+                          {c.summary && <div className="text-[12px] text-[#6b7280] mt-0.5 truncate">{c.summary}</div>}
+                          <div className="text-[11px] text-[#9ca3af] mt-1">
+                            来源: {c.source_type === 'analysis_result' ? 'AI 分析' : '人工'} · {new Date(c.created_at).toLocaleDateString('zh-CN')}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => { setReviewTarget(c); setReviewOpen(true); }}
+                          className="h-8 px-3.5 bg-[#1677ff] text-white rounded-[9px] font-bold text-[12px] hover:bg-[#1668dc] flex-shrink-0"
+                        >
+                          审核
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* ── 原则列表（原有） ── */
+              <>
             {/* Filter Panel */}
             <div className="bg-white border border-[#e7eaf0] rounded-[14px] mb-3 overflow-visible relative">
               <div className="px-[16px] py-[12px]">
@@ -906,6 +982,8 @@ export default function PrinciplesManager() {
                 )}
               </div>
             </div>
+            </>
+            )}
           </div>
         </main>
       </div>
@@ -1063,6 +1141,21 @@ export default function PrinciplesManager() {
           </>
         )}
       </aside>
+
+      {/* 候选原则审核弹窗 */}
+      <PrincipleReviewModal
+        open={reviewOpen}
+        principle={reviewTarget}
+        onApprove={async (id, notes) => {
+          await approveCandidate(id, notes);
+          fetchCandidates();
+        }}
+        onReject={async (id, reason) => {
+          await rejectCandidate(id, reason);
+          fetchCandidates();
+        }}
+        onClose={() => { setReviewOpen(false); setReviewTarget(null); }}
+      />
 
       <PrincipleFormModal
         open={formModalOpen}
