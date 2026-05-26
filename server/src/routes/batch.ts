@@ -11,6 +11,7 @@ import {
   updateAnalysisJobProgress,
   updateAnalysisJobStatus,
   getActivePrinciples,
+  createPrincipleUsage,
 } from '../services/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -40,6 +41,48 @@ class Semaphore {
   }
 }
 
+/**
+ * 根据诉求文本和模块，从 active 原则中选出最相关的前 N 条
+ */
+function selectPrinciples(
+  allPrinciples: Principle[],
+  requestText: string,
+  requestModule?: string
+): Principle[] {
+  // 1. 基础过滤
+  let candidates = allPrinciples.filter(p => {
+    if (p.status !== 'active') return false;
+    // 如果原则没有指定模块，视为通用原则
+    if (!p.applicable_modules || p.applicable_modules.length === 0) return true;
+    // 如果有模块信息，尝试匹配
+    if (requestModule && p.applicable_modules.includes(requestModule)) return true;
+    // 如果没有模块信息但有模块限制，不匹配
+    if (!requestModule) return false;
+    return false;
+  });
+
+  // 2. trigger_keywords 精确匹配加分
+  const text = requestText.toLowerCase();
+  candidates = candidates.map(p => {
+    let score = p.priority;
+    try {
+      const keywords = typeof p.trigger_keywords === 'string'
+        ? JSON.parse(p.trigger_keywords)
+        : (p.trigger_keywords || []);
+      for (const kw of keywords) {
+        if (text.includes(kw.toLowerCase())) {
+          score += 15;
+        }
+      }
+    } catch {}
+    return { ...p, _matchScore: score };
+  });
+
+  // 3. 按分数降序，取 Top 10
+  candidates.sort((a, b) => (b as any)._matchScore - (a as any)._matchScore);
+  return candidates.slice(0, 10);
+}
+
 router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
   try {
     const jobId = req.params.jobId as string;
@@ -50,7 +93,7 @@ router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
       return;
     }
 
-    const { apiProvider, apiBaseUrl, apiKey, model } = req.app.locals.config;
+    const { apiProvider, apiBaseUrl, apiKey, model, useDynamicPrompt } = req.app.locals.config;
     const providerType = (apiProvider || 'anthropic-compatible') as AIProviderType;
 
     const upload = getUploadRecord(job.upload_id) as any;
@@ -68,16 +111,11 @@ router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
     const fieldMapping = getFieldMapping(job.upload_id) as any;
     const mapping = fieldMapping ? JSON.parse(fieldMapping.mapping) : null;
 
-    const activePrinciples = getActivePrinciples() as Principle[];
-    const principlesSnapshot = activePrinciples.map(p => ({
-      id: p.id,
-      title: p.title,
-      version: p.version,
-    }));
+    const allActive = getActivePrinciples() as Principle[];
 
     updateAnalysisJobStatus(jobId, 'running');
 
-    const service = new AIService({ providerType, baseUrl: apiBaseUrl, apiKey, model });
+    const service = new AIService({ providerType, baseUrl: apiBaseUrl, apiKey, model, useDynamicPrompt });
     const semaphore = new Semaphore(5);
 
     let completed = job.completed_count;
@@ -93,6 +131,7 @@ router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
           : Object.values(rawData)[0];
 
         const context: Record<string, string> = {};
+        const moduleField = mapping?.module_field;
         if (mapping?.title_field && rawData[mapping.title_field]) {
           context['标题'] = rawData[mapping.title_field];
         }
@@ -105,18 +144,21 @@ router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
         if (mapping?.roleColumn && rawData[mapping.roleColumn]) {
           context['用户角色'] = rawData[mapping.roleColumn];
         }
-        if (mapping?.module_field && rawData[mapping.module_field]) {
-          context['业务模块'] = rawData[mapping.module_field];
+        if (moduleField && rawData[moduleField]) {
+          context['业务模块'] = rawData[moduleField];
         }
 
-        const principlesToUse = activePrinciples.filter(p => {
-          if (!p.applicable_modules || p.applicable_modules.length === 0) return true;
-          const moduleField = mapping?.module_field;
-          if (moduleField && rawData[moduleField]) {
-            return p.applicable_modules.includes(rawData[moduleField]);
-          }
-          return true;
-        });
+        // 使用 selectPrinciples 精确选择相关原则
+        const principlesToUse = selectPrinciples(
+          allActive,
+          String(description || ''),
+          moduleField ? String(rawData[moduleField] || '') : undefined
+        );
+        const principlesSnapshot = principlesToUse.map(p => ({
+          id: p.id,
+          title: p.title,
+          version: p.version,
+        }));
 
         const analysis = await service.analyze(String(description || ''), context, principlesToUse);
         const resultId = uuidv4();
@@ -128,6 +170,22 @@ router.post('/batch/start/:jobId', async (req: Request, res: Response) => {
           principlesSnapshot,
           CURRENT_PROMPT_VERSION
         );
+
+        // 记录原则使用情况
+        for (const p of principlesToUse) {
+          try {
+            createPrincipleUsage({
+              id: uuidv4(),
+              principle_id: p.id,
+              principle_version: p.version,
+              analysis_id: resultId,
+              project_name: upload.original_filename,
+              trigger_type: 'auto',
+            });
+          } catch (e) {
+            // 使用记录失败不影响主流程
+          }
+        }
         updateDataRowStatus(row.id, 'success');
         completed++;
       } catch (error: any) {

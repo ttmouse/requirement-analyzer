@@ -111,4 +111,21 @@ export interface Principle {
   ai_generated_raw: string | null;
   reviewer_notes: string | null;
   reviewed_at: string | null;
+  // Phase 3: AI 调用机制
+  trigger_keywords: string[];
+  trigger_situations: string[];
+  checklist: string[];
+  anti_patterns: string[];
+}
+
+export interface PrincipleUsage {
+  id: string;
+  principle_id: string;
+  principle_version: number;
+  analysis_id?: string;
+  project_name?: string;
+  model_name?: string;
+  trigger_type?: string;
+  context_preview?: string;
+  created_at: string;
 }

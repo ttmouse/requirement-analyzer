@@ -255,6 +255,10 @@ export function createPrinciple(principle: {
   summary?: string;
   source_type?: string;
   source_refs?: string[];
+  trigger_keywords?: string[];
+  trigger_situations?: string[];
+  checklist?: string[];
+  anti_patterns?: string[];
 }) {
   return db.prepare(`
     INSERT INTO principles (
@@ -265,8 +269,9 @@ export function createPrinciple(principle: {
       level,
       scope_projects, scope_business_domains, scope_endpoint_types, scope_user_roles, scope_review_dimensions,
       tags, conditions, review_questions,
-      type, summary, source_type, source_refs
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      type, summary, source_type, source_refs,
+      trigger_keywords, trigger_situations, checklist, anti_patterns
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     principle.id,
     principle.title,
@@ -289,7 +294,11 @@ export function createPrinciple(principle: {
     principle.type || 'product',
     principle.summary || '',
     principle.source_type || 'manual',
-    JSON.stringify(principle.source_refs || [])
+    JSON.stringify(principle.source_refs || []),
+    JSON.stringify(principle.trigger_keywords || []),
+    JSON.stringify(principle.trigger_situations || []),
+    JSON.stringify(principle.checklist || []),
+    JSON.stringify(principle.anti_patterns || [])
   );
 }
 
@@ -321,6 +330,10 @@ export function updatePrinciple(id: string, updates: {
   ai_generated_raw?: string | null;
   reviewer_notes?: string | null;
   reviewed_at?: string | null;
+  trigger_keywords?: string[];
+  trigger_situations?: string[];
+  checklist?: string[];
+  anti_patterns?: string[];
 }) {
   const setClauses: string[] = [];
   const values: any[] = [];
@@ -432,6 +445,22 @@ export function updatePrinciple(id: string, updates: {
   if (updates.reviewed_at !== undefined) {
     setClauses.push('reviewed_at = ?');
     values.push(updates.reviewed_at);
+  }
+  if (updates.trigger_keywords !== undefined) {
+    setClauses.push('trigger_keywords = ?');
+    values.push(JSON.stringify(updates.trigger_keywords));
+  }
+  if (updates.trigger_situations !== undefined) {
+    setClauses.push('trigger_situations = ?');
+    values.push(JSON.stringify(updates.trigger_situations));
+  }
+  if (updates.checklist !== undefined) {
+    setClauses.push('checklist = ?');
+    values.push(JSON.stringify(updates.checklist));
+  }
+  if (updates.anti_patterns !== undefined) {
+    setClauses.push('anti_patterns = ?');
+    values.push(JSON.stringify(updates.anti_patterns));
   }
 
   if (setClauses.length === 0) return;
@@ -545,4 +574,34 @@ export function getPrinciplesByModules(modules: string[]) {
     )
     ORDER BY priority DESC
   `).all(...modules);
+}
+
+// ── 原则使用记录 ──
+
+export function createPrincipleUsage(usage: {
+  id: string;
+  principle_id: string;
+  principle_version: number;
+  analysis_id?: string;
+  project_name?: string;
+  model_name?: string;
+  trigger_type?: string;
+  context_preview?: string;
+}) {
+  return db.prepare(`
+    INSERT INTO principle_usage (id, principle_id, principle_version, analysis_id, project_name, model_name, trigger_type, context_preview)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    usage.id, usage.principle_id, usage.principle_version,
+    usage.analysis_id || null, usage.project_name || null,
+    usage.model_name || null, usage.trigger_type || 'all',
+    usage.context_preview || null
+  );
+}
+
+export function getPrincipleUsage(principleId: string) {
+  return db.prepare(`
+    SELECT COUNT(*) as total, MAX(created_at) as last_hit
+    FROM principle_usage WHERE principle_id = ?
+  `).get(principleId);
 }
